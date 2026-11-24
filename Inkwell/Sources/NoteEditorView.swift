@@ -33,7 +33,7 @@ struct NoteEditorView: View {
     // Scratch-out: scribbling across words strikes them through, then removes them.
     @State private var wordFrames: [UUID: CGRect] = [:]
     @State private var scratch: [CGPoint] = []
-    @State private var struck: Set<Word.ID> = []
+    @State private var scratchFading = false
     @State private var fading: Set<Word.ID> = []
 
     init(noteID: UUID) {
@@ -100,7 +100,6 @@ struct NoteEditorView: View {
                                          isFocused: word.id == choosing?.word.id,
                                          isDimmed: choosing != nil && word.id != choosing?.word.id,
                                          isRewriting: word.id == rewritingID,
-                                         isStruck: struck.contains(word.id),
                                          isFading: fading.contains(word.id),
                                          onTap: { wordTapped(word, frame: $0) },
                                          onDelete: { remove([word.id]) })
@@ -117,7 +116,10 @@ struct NoteEditorView: View {
                     .simultaneousGesture(
                         DragGesture(minimumDistance: 10, coordinateSpace: .named("content"))
                             .onChanged { drag in
-                                if scratch.first != drag.startLocation { scratch = [drag.startLocation] }
+                                if scratch.first != drag.startLocation {
+                                    scratch = [drag.startLocation]
+                                    scratchFading = false
+                                }
                                 scratch.append(drag.location)
                             }
                             .onEnded { _ in finishScratch() }
@@ -128,13 +130,14 @@ struct NoteEditorView: View {
                 .coordinateSpace(name: "content")
                 .onPreferenceChange(WordFramesKey.self) { wordFrames = $0 }
             }
-            .overlay(alignment: .bottomLeading) {
-                // An empty note's prompt rests just above the writing panel.
+            .overlay(alignment: .bottom) {
+                // An empty note's prompt rests, centered, just above the writing panel.
                 if store.words.isEmpty {
-                    Text("Write below with your finger.")
+                    Text("Write below with your finger")
                         .font(Theme.serif(size: 22, italic: true))
                         .foregroundStyle(Theme.faint)
-                        .padding(.leading, 28)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 28)
                         .padding(.bottom, 20)
                         .allowsHitTesting(false)
                 }
@@ -160,29 +163,33 @@ struct NoteEditorView: View {
             scratch.dropFirst().forEach { path.addLine(to: $0) }
         }
         .stroke(Theme.accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-        .opacity(ScratchOut.isStrike(scratch, minWidth: 12) ? 1 : 0)
+        .opacity(scratchFading ? 0 : (ScratchOut.isStrike(scratch, minWidth: 12) ? 1 : 0))
         .allowsHitTesting(false)
     }
 
     private func finishScratch() {
-        let points = scratch
-        let hit = ScratchOut.words(struckBy: points, frames: wordFrames)
-        withAnimation(.easeOut(duration: 0.15)) { scratch = [] }
-        if !hit.isEmpty { remove(hit) }
+        let hit = ScratchOut.words(struckBy: scratch, frames: wordFrames)
+        if hit.isEmpty {
+            withAnimation(.easeOut(duration: 0.15)) { scratch = [] }
+        } else {
+            remove(hit) // the scribble stays put and fades out along with the words
+        }
     }
 
-    /// Strike the words through, let them fade, then take them out of the note.
+    /// The words fade away (with your scribble, if that's what struck them), then leave the note.
     private func remove(_ ids: Set<Word.ID>) {
-        withAnimation(.easeOut(duration: 0.2)) { struck.formUnion(ids) }
+        withAnimation(Tuning.deleteFade) {
+            fading.formUnion(ids)
+            scratchFading = true
+        }
         Task {
-            try? await Task.sleep(for: .milliseconds(380))
-            withAnimation(.easeOut(duration: 0.2)) { fading.formUnion(ids) }
-            try? await Task.sleep(for: .milliseconds(220))
+            try? await Task.sleep(for: .milliseconds(260))
             if let id = rewritingID, ids.contains(id) { rewritingID = nil }
             if let id = choosing?.word.id, ids.contains(id) { choosing = nil }
             withAnimation(Tuning.panelAnimation) { store.remove(ids) }
-            struck.subtract(ids)
             fading.subtract(ids)
+            scratch = []
+            scratchFading = false
         }
     }
 

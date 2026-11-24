@@ -27,7 +27,7 @@ struct WordFramesKey: PreferenceKey {
 ///
 /// An uncertain word carries a dotted underline. Tapping any word reports its
 /// frame (root coordinates) so the editor can offer alternatives or a rewrite.
-/// A scribbled-over word is struck through, then fades away.
+/// A scribbled-over word simply fades away; the scribble itself is the strike-through.
 struct WordView: View {
     let word: Word
     /// This word's menu is open: its underline goes solid. Nothing is filled or highlighted.
@@ -36,7 +36,6 @@ struct WordView: View {
     var isDimmed = false
     /// Being rewritten: a strip of masking tape is stuck across the word.
     var isRewriting = false
-    var isStruck = false
     var isFading = false
     var onTap: (CGRect) -> Void = { _ in }
     var onDelete: () -> Void = {}
@@ -47,13 +46,12 @@ struct WordView: View {
     @State private var start: CGSize = .zero
 
     init(word: Word, isFocused: Bool = false, isDimmed: Bool = false, isRewriting: Bool = false,
-         isStruck: Bool = false, isFading: Bool = false,
+         isFading: Bool = false,
          onTap: @escaping (CGRect) -> Void = { _ in }, onDelete: @escaping () -> Void = {}) {
         self.word = word
         self.isFocused = isFocused
         self.isDimmed = isDimmed
         self.isRewriting = isRewriting
-        self.isStruck = isStruck
         self.isFading = isFading
         self.onTap = onTap
         self.onDelete = onDelete
@@ -121,15 +119,6 @@ struct WordView: View {
                         .offset(y: 1)
                         .animation(Tuning.cardAnimation, value: isFocused)
                 }
-            }
-            .overlay(alignment: .leading) {
-                // The strike-through draws itself from left to right.
-                Capsule()
-                    .fill(Theme.accent)
-                    .frame(height: 2.5)
-                    .padding(.horizontal, -3)
-                    .scaleEffect(x: isStruck ? 1 : 0.001, anchor: .leading)
-                    .opacity(isStruck ? 1 : 0)
             }
             .overlay(alignment: .top) {
                 TapeStrip(isOn: isRewriting)

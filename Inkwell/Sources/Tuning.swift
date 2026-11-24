@@ -55,6 +55,8 @@ enum Tuning {
     static let panelAnimation: Animation = .easeInOut(duration: 0.2)
     static let scrollAnimation: Animation = .easeOut(duration: 0.25)
     static let cardAnimation: Animation = .easeOut(duration: 0.12)
+    /// A deleted word (and the scribble that struck it) fades out over this.
+    static let deleteFade: Animation = .easeOut(duration: 0.25)
 
     /// While a word's menu is open, the other words step back to this opacity.
     static let dimmedWordOpacity: Double = 0.35
