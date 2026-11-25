@@ -52,7 +52,7 @@ struct AlternativesCard: View {
             }
             .modifier(reveal(alternatives.count))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressScale)
         .onAppear { shown = true }
         .frame(width: Self.width)
         .background(

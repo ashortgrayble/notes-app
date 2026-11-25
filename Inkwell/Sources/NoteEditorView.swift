@@ -79,6 +79,7 @@ struct NoteEditorView: View {
     private var header: some View {
         HStack {
             Button { dismiss() } label: { CardIconLabel(.back) }
+                .buttonStyle(.pressScale)
                 .accessibilityLabel("Back to notes")
             Spacer()
         }
@@ -283,6 +284,7 @@ struct NoteEditorView: View {
                             .frame(width: 44, height: 44)
                             .contentShape(Rectangle())
                     }
+                    .buttonStyle(.pressScale)
                     .foregroundStyle(store.words.isEmpty ? Theme.faint : Theme.ink)
                     .accessibilityLabel("Delete last word")
                     .disabled(store.words.isEmpty)
@@ -294,6 +296,7 @@ struct NoteEditorView: View {
                             .frame(width: 44, height: 44)
                             .contentShape(Rectangle())
                     }
+                    .buttonStyle(.pressScale)
                     .foregroundStyle(store.words.isEmpty ? Theme.faint : Theme.accent)
                     .accessibilityLabel("Clear note")
                     .disabled(store.words.isEmpty)
@@ -340,7 +343,7 @@ struct NoteEditorView: View {
                         .stroke(Theme.faint.opacity(0.5), lineWidth: 1))
                     .contentShape(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressScale)
                 .accessibilityLabel("Cancel rewriting")
                 .padding(.horizontal, 16)
                 .padding(.top, 12)

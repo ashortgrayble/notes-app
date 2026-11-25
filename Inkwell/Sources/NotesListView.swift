@@ -28,6 +28,7 @@ struct NotesListView: View {
                 .foregroundStyle(Theme.ink)
             Spacer()
             Button { path.append(library.newNote()) } label: { CardIconLabel(.editPencil) }
+                .buttonStyle(.pressScale)
                 .accessibilityLabel("New note")
         }
         .padding(.leading, 28)
@@ -75,7 +76,7 @@ struct NotesListView: View {
                     .background(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous).fill(Theme.card))
                     .contentShape(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressScale)
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
                 .listRowInsets(EdgeInsets(top: 5, leading: 20, bottom: 5, trailing: 20))

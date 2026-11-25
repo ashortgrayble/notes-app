@@ -62,6 +62,11 @@ enum Tuning {
     static let liftScale: CGFloat = 1.05
     static let liftAnimation: Animation = .spring(response: 0.42, dampingFraction: 0.9)
 
+    /// Buttons shrink a touch while pressed (0.95-0.98 reads as physical, not bouncy).
+    static let pressScale: CGFloat = 0.97
+    static let pressDown: Animation = .easeOut(duration: 0.1)
+    static let pressUp: Animation = .easeOut(duration: 0.16)
+
     /// While a word's menu is open, the other words step back to this opacity.
     static let dimmedWordOpacity: Double = 0.35
     /// The menu's rows rise in one after another once the card has faded in.
