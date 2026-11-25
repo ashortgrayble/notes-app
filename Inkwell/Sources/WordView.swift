@@ -64,6 +64,11 @@ struct WordView: View {
             .opacity(isFading ? 0 : min(1, progress * 3) * (isDimmed ? Tuning.dimmedWordOpacity : 1))
             .animation(Tuning.cardAnimation, value: isDimmed)
             .scaleEffect(Tuning.floatStartScale + (1 - Tuning.floatStartScale) * progress)
+            // The chosen word is lifted off the page, like a piece of type raised from its bed.
+            .scaleEffect(isFocused && !reduceMotion ? Tuning.liftScale : 1)
+            .offset(y: isFocused && !reduceMotion ? -2 : 0)
+            .shadow(color: .black.opacity(isFocused ? 0.22 : 0), radius: isFocused ? 6 : 0, y: isFocused ? 5 : 0)
+            .animation(Tuning.liftAnimation, value: isFocused)
             .offset(x: start.width * (1 - progress), y: start.height * (1 - progress))
             .background(
                 GeometryReader { proxy in
@@ -86,13 +91,13 @@ struct WordView: View {
                 GeometryReader { proxy in
                     // The hit area reaches past the text so a word is easier to tap.
                     Color.clear
-                        .contentShape(Rectangle().inset(by: -6))
+                        .contentShape(Rectangle().inset(by: isRewriting ? -12 : -6))
                         .onTapGesture { onTap(proxy.frame(in: .named("root"))) }
                 }
             )
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(word.text)
-            .accessibilityHint(word.alternatives.isEmpty ? "Double tap to write it again"
+            .accessibilityHint(isRewriting ? "Double tap to cancel rewriting" : word.alternatives.isEmpty ? "Double tap to write it again"
                                                           : "Double tap to choose another reading")
             .accessibilityAddTraits(.isButton)
             .accessibilityAction(named: "Delete word", onDelete)
@@ -111,13 +116,10 @@ struct WordView: View {
             .overlay(alignment: .bottom) {
                 if !word.alternatives.isEmpty && !isRewriting {
                     DottedLine()
-                        .stroke(isFocused ? Theme.ink : Color(white: 0.35),
-                                style: isFocused
-                                    ? StrokeStyle(lineWidth: 1.5, lineCap: .round)
-                                    : StrokeStyle(lineWidth: 1.4, lineCap: .round, dash: [0.5, 4]))
+                        .stroke(Color(white: 0.35),
+                                style: StrokeStyle(lineWidth: 1.4, lineCap: .round, dash: [0.5, 4]))
                         .frame(height: 1)
                         .offset(y: 1)
-                        .animation(Tuning.cardAnimation, value: isFocused)
                 }
             }
             .overlay(alignment: .top) {

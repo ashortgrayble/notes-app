@@ -58,6 +58,10 @@ enum Tuning {
     /// A deleted word (and the scribble that struck it) fades out over this.
     static let deleteFade: Animation = .easeOut(duration: 0.25)
 
+    /// The word being chosen for lifts slightly off the page.
+    static let liftScale: CGFloat = 1.05
+    static let liftAnimation: Animation = .spring(response: 0.42, dampingFraction: 0.9)
+
     /// While a word's menu is open, the other words step back to this opacity.
     static let dimmedWordOpacity: Double = 0.35
     /// The menu's rows rise in one after another once the card has faded in.

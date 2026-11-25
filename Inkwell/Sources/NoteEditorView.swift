@@ -227,6 +227,12 @@ struct NoteEditorView: View {
     }
 
     private func wordTapped(_ word: Word, frame: CGRect) {
+        // The tape is the cancel button: tapping it peels it off.
+        if word.id == rewritingID {
+            cancelRewriting()
+            lastDismissal = (word.id, Date())
+            return
+        }
         // Tapping the word whose menu was just closed by this same touch only closes it.
         if let last = lastDismissal, last.id == word.id, Date().timeIntervalSince(last.at) < 0.6 {
             lastDismissal = nil
