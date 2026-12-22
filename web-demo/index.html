@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Longhand: try it</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="fit">
+ <div id="bezel">
+  <main id="screen" aria-label="Longhand, a handwriting notes app">
+   <div id="island"></div><div id="clock">9:41</div>
+
+   <div id="note">
+    <div id="content">
+     <div id="whiteouts" aria-hidden="true"></div>
+     <div id="words" class="serif" aria-live="polite"></div>
+     <svg id="scratch" aria-hidden="true"><path/></svg>
+    </div>
+   </div>
+   <p id="prompt" class="serif">Write below, one word at a time</p>
+
+   <section id="panel" aria-label="Writing area">
+    <div id="bar">
+     <button id="erase" class="icon" aria-label="Delete last word" disabled><svg class="i" viewBox="0 0 24 24"><path d="M21 21L9 21M15.889 14.8891L8.46436 7.46448M2.8934 12.6066L12.0858 3.41421C12.8668 2.63317 14.1332 2.63317 14.9142 3.41421L19.864 8.36396C20.645 9.14501 20.645 10.4113 19.864 11.1924L10.6213 20.435C10.2596 20.7968 9.76894 21 9.25736 21C8.74577 21 8.25514 20.7968 7.8934 20.435L2.8934 15.435C2.11235 14.654 2.11235 13.3877 2.8934 12.6066Z"/></svg></button>
+     <button id="handle" aria-label="Show or hide the writing area"><i></i><span id="spinner"></span></button>
+     <button id="trash" class="icon" aria-label="Clear note" disabled><svg class="i" viewBox="0 0 24 24"><path d="M20 9L18.005 20.3463C17.8369 21.3026 17.0062 22 16.0353 22H7.96474C6.99379 22 6.1631 21.3026 5.99496 20.3463L4 9M21 6L15.375 6M3 6L8.625 6M8.625 6V4C8.625 2.89543 9.52043 2 10.625 2H13.375C14.4796 2 15.375 2.89543 15.375 4V6M8.625 6L15.375 6"/></svg></button>
+    </div>
+    <div id="rewriting" role="status"><svg class="i" viewBox="0 0 24 24"><path d="M12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2ZM8 21.1679V14L12 7L16 14V21.1679M8 14C8 14 9.12676 15 10 15C10.8732 15 12 14 12 14C12 14 13.1268 15 14 15C14.8732 15 16 14 16 14"/></svg><span></span></div>
+    <div id="canvas"><svg id="ink" aria-hidden="true"></svg></div>
+    <button id="collapsed" class="serif" tabindex="-1">Tap to write</button>
+    <button id="cancel" class="outline" tabindex="-1"><svg class="i" viewBox="0 0 24 24"><path d="M6.75827 17.2426L12.0009 12M17.2435 6.75736L12.0009 12M12.0009 12L6.75827 6.75736M12.0009 12L17.2435 17.2426"/></svg>Cancel</button>
+    <div id="intro">
+     <button id="start" class="outline">Start writing</button>
+     <div id="progress" role="progressbar" aria-label="Loading"><i></i></div>
+     <p id="status">Loads a handwriting reader into your browser (about 100 MB, once). What you write stays on your device.</p>
+    </div>
+   </section>
+   <div id="menuLayer"></div>
+  </main>
+ </div>
+</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
