@@ -57,6 +57,10 @@ enum Tuning {
     static let cardAnimation: Animation = .easeOut(duration: 0.12)
     /// A deleted word (and the scribble that struck it) fades out over this.
     static let deleteFade: Animation = .easeOut(duration: 0.25)
+    /// After a rewrite, the old word and its tape stay under the new word while it floats up
+    /// (about the length of the float), then fade away beneath it.
+    static let whiteoutHold: TimeInterval = 0.5
+    static let whiteoutFade: Animation = .easeOut(duration: 0.4)
 
     /// The word being chosen for lifts slightly off the page.
     static let liftScale: CGFloat = 1.05

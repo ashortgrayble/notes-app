@@ -191,6 +191,35 @@ private struct TapeStrip: View {
     }
 }
 
+/// Tape lying flat, the way it looks once it's stuck down. Matches `TapeStrip` at rest.
+struct StuckTape: View {
+    var body: some View {
+        MaskingTape(settle: 1, peel: 0)
+            .fill(Color(white: 0.98).opacity(0.8))
+            .shadow(color: .black.opacity(0.07), radius: 1.2, y: 0.5)
+            .frame(height: 24)
+            .padding(.horizontal, -12)
+            .rotationEffect(.degrees(-2))
+            .padding(.top, 5)
+            .allowsHitTesting(false)
+    }
+}
+
+/// What's left after a rewrite: the old word under its tape, like correction tape that the
+/// new word is written on top of. It sits beneath the words and fades once the new word lands.
+struct WhiteoutView: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(Theme.body)
+            .foregroundStyle(Theme.ink.opacity(0.55))
+            .overlay(alignment: .top) { StuckTape() }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
 /// A strip of masking tape with torn ends. `settle` animates the free right end from
 /// curled up and slightly shortened (0) down flat onto the page (1). `peel` lifts the
 /// strip off from the right: the lifted part grows leftward and curls as it goes.

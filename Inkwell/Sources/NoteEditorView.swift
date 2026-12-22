@@ -15,7 +15,17 @@ struct NoteEditorView: View {
         let anchor: CGRect
     }
 
+    /// A rewritten word's old text and tape, left in place (in "content" coordinates) for the
+    /// new word to land on before it fades.
+    private struct Whiteout: Identifiable {
+        let id = UUID()
+        let text: String
+        let frame: CGRect
+        var fading = false
+    }
+
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject private var store: NoteStore
 
     /// Writing (big strip) vs reading (slim strip). New notes open ready to write.
@@ -32,6 +42,7 @@ struct NoteEditorView: View {
 
     // Scratch-out: scribbling across words strikes them through, then removes them.
     @State private var wordFrames: [UUID: CGRect] = [:]
+    @State private var whiteouts: [Whiteout] = []
     @State private var scratch: [CGPoint] = []
     @State private var scratchFading = false
     @State private var fading: Set<Word.ID> = []
@@ -94,6 +105,13 @@ struct NoteEditorView: View {
                 // The "content" space belongs to this wrapper, so the drag below (on the
                 // inner column) and every word's frame measure from the same, scroll-proof origin.
                 ZStack(alignment: .topLeading) {
+                    // Rewritten words' tape and old text, beneath the words so the new word sits on top.
+                    ForEach(whiteouts) { w in
+                        WhiteoutView(text: w.text)
+                            .frame(width: w.frame.width, height: w.frame.height)
+                            .position(x: w.frame.midX, y: w.frame.midY)
+                            .opacity(w.fading ? 0 : 1)
+                    }
                     VStack(alignment: .leading, spacing: 0) {
                         FlowLayout {
                             ForEach(store.words) { word in
@@ -258,6 +276,20 @@ struct NoteEditorView: View {
 
     private func cancelRewriting() {
         withAnimation(Tuning.panelAnimation) { rewritingID = nil }
+    }
+
+    /// The taped old word stays put while the new word floats up onto it, then fades away.
+    private func leaveWhiteout(text: String, frame: CGRect) {
+        let w = Whiteout(text: text, frame: frame)
+        whiteouts.append(w)
+        Task {
+            try? await Task.sleep(for: .seconds(reduceMotion ? 0 : Tuning.whiteoutHold))
+            withAnimation(reduceMotion ? .easeOut(duration: 0.15) : Tuning.whiteoutFade) {
+                if let i = whiteouts.firstIndex(where: { $0.id == w.id }) { whiteouts[i].fading = true }
+            }
+            try? await Task.sleep(for: .milliseconds(500))
+            whiteouts.removeAll { $0.id == w.id }
+        }
     }
 
     private func strip(focusedCanvasHeight: CGFloat) -> some View {
@@ -446,6 +478,10 @@ struct NoteEditorView: View {
             var ids: [Word.ID?] = []
             if !words.isEmpty {
                 if let rewriteID {
+                    // Leave the old word and its tape where they were; the new word lands on top.
+                    if let old = store.words.first(where: { $0.id == rewriteID }), let frame = wordFrames[rewriteID] {
+                        leaveWhiteout(text: old.text, frame: frame)
+                    }
                     ids = store.replace(rewriteID, with: words, launch: center)
                     if rewritingID == rewriteID { rewritingID = nil }
                 } else {
