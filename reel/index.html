@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Longhand reel</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap">
+<style>
+@font-face{font-family:'Newsreader';src:url('../Inkwell/Resources/Fonts/Newsreader-Roman.ttf');font-weight:200 800;font-style:normal}
+@font-face{font-family:'Newsreader';src:url('../Inkwell/Resources/Fonts/Newsreader-Italic.ttf');font-weight:200 800;font-style:italic}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;overflow:hidden}
+#stage{position:relative;width:1080px;height:1080px;overflow:hidden;background:#fff}
+#bezel{position:absolute;left:0;top:0;width:422px;height:894px;border-radius:64px;background:#050505;box-shadow:0 0 0 1.5px #d9d9d9,0 30px 60px rgba(0,0,0,.16);transform-origin:0 0}
+#screen{position:absolute;left:10px;top:10px;width:402px;height:874px;border-radius:54px;overflow:hidden;background:#ebebeb;color:#000;font-family:-apple-system,'SF Pro Text',system-ui,sans-serif}
+.abs{position:absolute}
+.serif{font-family:'Newsreader',Georgia,serif}
+#island{left:141px;top:11px;width:120px;height:34px;border-radius:20px;background:#000;z-index:50}
+#clock{left:48px;top:18px;font-size:17px;font-weight:600;z-index:50}
+.btn{position:absolute;width:44px;height:44px;border-radius:18px;background:#f7f7f7;display:flex;align-items:center;justify-content:center}
+svg.i{display:block;fill:none;stroke:#000;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#list,#note{position:absolute;inset:0;background:#ebebeb}
+#note{box-shadow:-8px 0 24px rgba(0,0,0,.08)}
+#list h1{position:absolute;left:28px;top:74px;margin:0;font-size:38px;font-weight:500;line-height:1.1}
+#scrim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+#empty{left:0;width:402px;top:380px;text-align:center;font-style:italic;font-size:22px;line-height:1.35;color:#555}
+.word{position:absolute;left:0;top:0;font-size:26px;line-height:31px;white-space:nowrap;opacity:0;transform-origin:50% 60%}
+.dot{position:absolute;left:0;right:0;bottom:-3px;height:0;border-bottom:1.5px dotted #595959}
+#prompt{left:0;width:402px;text-align:center;font-style:italic;font-size:22px;color:#555}
+#panel{left:0;width:402px;height:900px;background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -3px 12px rgba(0,0,0,.08)}
+#handle{left:183px;top:20px;width:36px;height:4px;border-radius:2px;background:#555}
+#tapw{left:0;width:402px;top:70px;text-align:center;font-style:italic;font-size:18px;color:#555}
+.ink{position:absolute;font-family:'Caveat',cursive;font-weight:700;font-size:64px;line-height:1;white-space:nowrap;color:#000;opacity:0}
+#rtitle{left:0;width:402px;top:12px;height:44px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;opacity:0}
+#cancel{left:16px;width:370px;height:52px;border-radius:18px;background:#f7f7f7;border:1px solid rgba(85,85,85,.5);display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600;opacity:0}
+#menu{width:236px;border-radius:16px;background:#fff;border:1px solid rgba(0,0,0,.14);box-shadow:0 10px 30px rgba(0,0,0,.14);opacity:0;overflow:hidden;transform-origin:30px 0}
+.row{height:46px;padding:0 20px;display:flex;align-items:center;font-size:22px;position:relative}
+.row .bg{position:absolute;inset:0;background:rgba(0,0,0,.06);opacity:0}
+.row span{position:relative}
+#menu hr{margin:0;border:0;border-top:1px solid rgba(0,0,0,.14)}
+.action{height:54px;padding:0 20px;display:flex;align-items:center;gap:12px;font-size:16px}
+#tape{height:26px;transform-origin:left center;opacity:0;z-index:20}
+#tape svg{display:block;width:100%;height:100%;overflow:visible}
+#scribble{left:0;top:0;width:402px;height:874px;z-index:30;pointer-events:none}
+#finger{left:0;top:0;border-radius:50%;background:rgba(20,20,20,.2);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7),0 2px 8px rgba(0,0,0,.08);z-index:60;opacity:0}
+</style>
+</head>
+<body>
+<div id="stage">
+ <div id="bezel"><div id="screen">
+  <div id="island" class="abs"></div><div id="clock" class="abs">9:41</div>
+  <div id="list">
+   <h1 class="serif">Notes</h1>
+   <div class="btn" style="left:338px;top:74px"><svg class="i" width="22" height="22" viewBox="0 0 24 24"><path d="M14.3632 5.65156L15.8431 4.17157C16.6242 3.39052 17.8905 3.39052 18.6716 4.17157L20.0858 5.58579C20.8668 6.36683 20.8668 7.63316 20.0858 8.41421L18.6058 9.8942M14.3632 5.65156L4.74749 15.2672C4.41542 15.5993 4.21079 16.0376 4.16947 16.5054L3.92738 19.2459C3.87261 19.8659 4.39148 20.3848 5.0115 20.33L7.75191 20.0879C8.21972 20.0466 8.65806 19.8419 8.99013 19.5099L18.6058 9.8942M14.3632 5.65156L18.6058 9.8942"/></svg></div>
+   <div id="empty" class="abs serif">No notes yet.<br>Tap the pencil to write one.</div>
+   <div id="scrim"></div>
+  </div>
+  <div id="note">
+   <div class="btn" style="left:20px;top:70px"><svg class="i" width="22" height="22" viewBox="0 0 24 24"><path d="M15 6L9 12L15 18"/></svg></div>
+   <div id="words" class="serif"></div>
+   <div id="prompt" class="abs serif">Write below with your finger</div>
+   <div id="panel" class="abs">
+    <div id="handle" class="abs"></div>
+    <svg class="i abs" id="eraser" style="left:20px;top:10px" width="26" height="26" viewBox="0 0 24 24"><path d="M21 21L9 21"/><path d="M15.889 14.8891L8.46436 7.46448"/><path d="M2.8934 12.6066L12.0858 3.41421C12.8668 2.63317 14.1332 2.63317 14.9142 3.41421L19.864 8.36396C20.645 9.14501 20.645 10.4113 19.864 11.1924L10.6213 20.435C10.2596 20.7968 9.76894 21 9.25736 21C8.74577 21 8.25514 20.7968 7.8934 20.435L2.8934 15.435C2.11235 14.654 2.11235 13.3877 2.8934 12.6066Z"/></svg>
+    <svg class="i abs" id="trash" style="left:356px;top:10px" width="26" height="26" viewBox="0 0 24 24"><path d="M20 9L18.005 20.3463C17.8369 21.3026 17.0062 22 16.0353 22H7.96474C6.99379 22 6.1631 21.3026 5.99496 20.3463L4 9"/><path d="M21 6L15.375 6M3 6L8.625 6M8.625 6V4C8.625 2.89543 9.52043 2 10.625 2H13.375C14.4796 2 15.375 2.89543 15.375 4V6M8.625 6L15.375 6"/></svg>
+    <div id="tapw" class="abs serif">Tap to write</div>
+    <div id="rtitle" class="abs"><svg class="i" width="20" height="20" viewBox="0 0 24 24"><path d="M12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2Z"/><path d="M8 21.1679V14L12 7L16 14V21.1679"/><path d="M8 14C8 14 9.12676 15 10 15C10.8732 15 12 14 12 14C12 14 13.1268 15 14 15C14.8732 15 16 14 16 14"/></svg><span>Rewriting <b style="font-weight:600">“this.”</b></span></div>
+    <div id="inks"></div>
+    <div id="cancel" class="abs"><svg class="i" width="20" height="20" viewBox="0 0 24 24"><path d="M6.75827 17.2426L12.0009 12M17.2435 6.75736L12.0009 12M12.0009 12L6.75827 6.75736M12.0009 12L17.2435 17.2426"/></svg>Cancel</div>
+   </div>
+   <div id="tape" class="abs"><svg id="tapeSvg" preserveAspectRatio="none"><path id="tapePath" stroke="rgba(0,0,0,.2)" stroke-width="0.6" vector-effect="non-scaling-stroke"/></svg></div>
+   <div id="menu" class="abs">
+    <div class="row serif"><div class="bg"></div><span>go</span></div>
+    <div class="row serif"><span>no</span></div>
+    <div class="row serif"><span>do</span></div>
+    <hr>
+    <div class="action"><svg class="i" width="20" height="20" viewBox="0 0 24 24"><path d="M12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2Z"/><path d="M8 21.1679V14L12 7L16 14V21.1679"/><path d="M8 14C8 14 9.12676 15 10 15C10.8732 15 12 14 12 14C12 14 13.1268 15 14 15C14.8732 15 16 14 16 14"/></svg><span>Write it again</span></div>
+   </div>
+   <svg id="scribble" class="abs" viewBox="0 0 402 874"><path id="scribblePath" fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div id="finger" class="abs"></div>
+ </div></div>
+</div>
+<script src="./score.js"></script>
+<script>
+let SCORE, C, P = {}, M = {}, D = {}; // D: which words play which part (score.demo)
+const $ = (s) => document.querySelector(s);
+const { clamp } = Score;
+const lerp = (a, b, p) => a + (b - a) * p;
+const easeOut = Score.bezier(0.23, 1, 0.32, 1);
+const v = (name, t, res) => Score.sample(C, name, t, res);
+
+const GAP = 9, ROW = 37, COLW = 346, X0 = 28, Y0 = 148, OPEN = 340, CLOSED = 752;
+function flow(ids) {
+  const pos = {}; let x = 0, y = 0;
+  ids.forEach((id) => { const w = M.w[id]; if (x > 0 && x + w > COLW) { x = 0; y += ROW; } pos[id] = [x, y]; x += w + GAP; });
+  return pos;
+}
+
+async function loadInk(w, el) {
+  try {
+    let r = await fetch(`./ink/${Score.inkSlug(w.text)}.svg`);
+    if (!r.ok) r = await fetch(`./ink/${w.id}.svg`);
+    if (!r.ok) return;
+    const svg = new DOMParser().parseFromString(await r.text(), 'image/svg+xml').querySelector('svg');
+    const vb = (svg.getAttribute('viewBox') || '').trim().split(/[ ,]+/).map(Number); if (vb.length !== 4) return;
+    const H = 84, sc = H / vb[3], W = vb[2] * sc, ns = 'http://www.w3.org/2000/svg';
+    const out = document.createElementNS(ns, 'svg');
+    out.setAttribute('viewBox', vb.join(' ')); out.setAttribute('width', W); out.setAttribute('height', H); out.style.overflow = 'visible';
+    const paths = [...svg.querySelectorAll('path')].map((p) => {
+      const q = document.createElementNS(ns, 'path');
+      q.setAttribute('d', p.getAttribute('d')); q.setAttribute('fill', 'none'); q.setAttribute('stroke', '#000');
+      q.setAttribute('stroke-linecap', 'round'); q.setAttribute('stroke-linejoin', 'round'); out.appendChild(q); return q;
+    });
+    el.textContent = ''; el.appendChild(out); el.style.width = W + 'px'; el.style.height = H + 'px';
+    paths.forEach((p) => { p._len = p.getTotalLength(); p.style.strokeDasharray = `${p._len} ${p._len}`; });
+    w._svg = { paths, total: paths.reduce((a, p) => a + p._len, 0), sc, vb, H, W };
+  } catch (e) { /* no file: the handwriting font stands in */ }
+}
+
+async function build() {
+  const words = $('#words');
+  SCORE.words.forEach((w) => {
+    const el = document.createElement('div'); el.className = 'word'; el.id = w.id; el.textContent = w.text;
+    if (w.corrected) { const c = document.createElement('div'); c.className = 'word'; c.id = w.id + 'c'; c.textContent = w.corrected; words.appendChild(c); }
+    if (w.dotted) { const d = document.createElement('div'); d.className = 'dot'; d.id = w.id + 'dot'; el.appendChild(d); }
+    words.appendChild(el);
+  });
+  for (const w of SCORE.ink) { const el = document.createElement('div'); el.className = 'ink'; el.id = w.id; el.textContent = w.text; $('#inks').appendChild(el); await loadInk(w, el); }
+  M.w = {};
+  SCORE.words.forEach((w) => {
+    let width = $('#' + w.id).offsetWidth; // unscaled: the phone is zoomed 1.08x
+    if (w.corrected) width = Math.max(width, $('#' + w.id + 'c').offsetWidth);
+    M.w[w.id] = width;
+  });
+  M.A = flow(SCORE.layouts.A); M.B = flow(SCORE.layouts.B); M.C = flow(SCORE.layouts.C);
+  // Ink is written left to right in two rows; by the time a row is reused, its earlier
+  // words have long since floated up, the way the app clears ink as you go.
+  M.ink = {}; let x = 34, line = 0;
+  SCORE.ink.forEach((w) => {
+    const el = $('#' + w.id), wd = w._svg ? w._svg.W : el.offsetWidth;
+    if (w.id === D.rewriteInk) { M.ink[w.id] = { x: (402 - wd) / 2, line: 0, w: wd, rewrite: true }; return; }
+    if (x + wd > 372) { x = 34; line++; }
+    M.ink[w.id] = { x, line: line % 2, w: wd }; x += wd + 30;
+  });
+  // the menu's choices and the rewrite title come from the score
+  const menu = $('#menu');
+  menu.querySelectorAll('.row').forEach((r) => r.remove());
+  D.choices.slice().reverse().forEach((c, i) => {
+    const r = document.createElement('div'); r.className = 'row serif';
+    r.innerHTML = `${i === D.choices.length - 1 ? '<div class="bg"></div>' : ''}<span>${c}</span>`; menu.prepend(r);
+  });
+  $('#rtitle span').innerHTML = `Rewriting <b style="font-weight:600">“${SCORE.words.find((w) => w.id === D.rewrite).text}”</b>`;
+  M.inkOf = {};
+  SCORE.words.forEach((w, i) => (M.inkOf[w.id] = D.added.includes(w.id) ? D.rewriteInk : 'ink' + i));
+}
+
+function seek(t) {
+  const A = {}; // anchors, in screen points
+  A.pencil = [360, 96];
+
+  // ---- camera: frame a point of the screen at a zoom. cameraZoom 0 keeps it wide the whole time.
+  const WIDE = [201, 437, 1.08];
+  const cam = C.tracks.cam ? v('cam', t) : WIDE, k = P.cameraZoom ?? 1;
+  const fx = lerp(WIDE[0], cam[0], k), fy = lerp(WIDE[1], cam[1], k), s = lerp(WIDE[2], cam[2], k);
+  $('#bezel').style.transform = `translate(${540 - s * (fx + 10)}px, ${540 - s * (fy + 10)}px) scale(${s})`;
+
+  // ---- open the note: an iOS push, the list parallaxes back under a light scrim
+  const push = v('push', t);
+  $('#list').style.transform = `translateX(${-push * 110}px)`;
+  $('#scrim').style.opacity = push * 0.08;
+  $('#note').style.transform = `translateX(${(1 - push) * 402}px)`;
+  $('#note').style.visibility = push > 0.001 ? 'visible' : 'hidden';
+
+  // ---- panel
+  const p1 = v('panel', t) , p2 = v('panel2', t), pOut = v('rewrite.out', t);
+  const open = C.tracks.panel ? (p2 > 0.001 ? Math.max(p2 * (1 - pOut), 0) : p1) : 1;
+  const panelTop = lerp(CLOSED, OPEN, open);
+  $('#panel').style.top = panelTop + 'px';
+  const rui = v('rewrite.ui', t) * (1 - pOut);
+  ['#rtitle', '#cancel'].forEach((s) => ($(s).style.opacity = rui));
+  ['#handle', '#eraser', '#trash'].forEach((s) => ($(s).style.opacity = 1 - rui));
+  $('#cancel').style.top = (874 - panelTop - 98) + 'px';
+  $('#tapw').style.opacity = clamp(1 - open * 3) * (1 - rui);
+  const prompt = C.tracks.prompt ? v('prompt', t) : 1;
+  $('#prompt').style.opacity = prompt; $('#prompt').style.top = (panelTop - 62) + 'px';
+
+  // ---- ink: drawn stroke by stroke when there's an SVG, else revealed with a soft pen edge
+  const inkY = (s) => (s.rewrite ? panelTop + 200 : panelTop + 82 + s.line * 96);
+  SCORE.ink.forEach((w) => {
+    const el = $('#' + w.id), s = M.ink[w.id], wp = v('write.' + w.id, t), fd = v('fade.' + w.id, t);
+    const y = inkY(s);
+    el.style.left = s.x + 'px'; el.style.top = (y - panelTop) + 'px';
+    el.style.opacity = wp > 0.001 ? 1 - fd : 0;
+    // lifting off: the ink rises a touch as it fades, handing over to the typeset word
+    el.style.transform = `translateY(${-fd * 10}px)`;
+    if (w._svg) {
+      const g = w._svg; let run = 0, pen = null, first = null; const drawn = wp * g.total;
+      g.paths.forEach((p) => {
+        p.setAttribute('stroke-width', P.inkWeight / g.sc);
+        const on = clamp(drawn - run, 0, p._len); p.style.strokeDashoffset = p._len - on;
+        p.style.visibility = on > 0 ? 'visible' : 'hidden'; // an empty dash still draws its round cap
+        const map = (q) => [s.x + (q.x - g.vb[0]) * g.sc, y + (q.y - g.vb[1]) * g.sc];
+        if (!first) first = map(p.getPointAtLength(0));
+        if (on > 0) pen = map(p.getPointAtLength(on));
+        run += p._len;
+      });
+      A[w.id + '.pen'] = pen || first;
+    } else {
+      const edge = wp * (s.w + 18);
+      el.style.webkitMaskImage = el.style.maskImage = `linear-gradient(90deg,#000 ${edge - 14}px,transparent ${edge}px)`;
+      A[w.id + '.pen'] = [s.x + Math.min(edge, s.w) - 4, y + 40 + Math.sin(wp * 22) * 6];
+    }
+  });
+
+  // ---- words
+  const close = v('close', t), swap = v('swap', t), swap2 = v('swap2', t), scrFade = v('scribble.fade', t), under = v('under', t);
+  const dim = v('dim', t), lift = v('lift', t), rdim = v('rewrite.dim', t);
+  const L = {};
+  SCORE.words.forEach((w) => {
+    const el = $('#' + w.id), isAdded = D.added.includes(w.id);
+    // where the word sits: the full line, then closed up after the scribble, then reflowed
+    // around the rewritten words as the old one fades
+    // A word that stays on its line slides; one that wraps to another line fades out of its
+    // old spot and into its new one, instead of sliding across the text.
+    let reflowOp = 1;
+    const move = (a, b, k) => {
+      if (Math.abs(a[1] - b[1]) < 1) return [lerp(a[0], b[0], k), a[1]];
+      reflowOp *= k < 0.5 ? 1 - k * 2 : k * 2 - 1;
+      return k < 0.5 ? a : b;
+    };
+    let pos;
+    const oldPos = M.A[D.rewrite] && move(M.A[D.rewrite], M.B[D.rewrite] || M.A[D.rewrite], close);
+    if (isAdded) {
+      // land on the old word's spot (on the tape), then settle into the reflowed line
+      const first = M.C[D.added[0]], onTape = [oldPos[0] + M.C[w.id][0] - first[0], oldPos[1] + M.C[w.id][1] - first[1]];
+      pos = move(onTape, M.C[w.id], swap2);
+    }
+    else if (w.id === D.scribble) pos = M.A[w.id];
+    else { pos = move(M.A[w.id], M.B[w.id], close); if (M.C[w.id]) pos = move(pos, M.C[w.id], swap2); }
+    const x = X0 + pos[0], y = Y0 + pos[1];
+    const land = v('land.' + w.id, t);
+    // float up from the ink: start at the ink's width (a morph), travel on a gentle arc
+    const inkId = M.inkOf[w.id], ink = M.ink[inkId];
+    let from = [ink.x + ink.w / 2, inkY(ink) + 36], share = 1;
+    if (isAdded) { const k = D.added.indexOf(w.id), n = D.added.length; share = 1 / n; from = [ink.x + ink.w * ((k + 0.5) / n), from[1]]; }
+    const target = [x + M.w[w.id] / 2, y + 16];
+    const startScale = lerp(1, clamp((ink.w * share) / M.w[w.id], 1, 2.6), P.landMorph);
+    const px = land, py = 1 - Math.pow(1 - land, 1 + P.landArc * 2);
+    let tx = (from[0] - target[0]) * (1 - px), ty = (from[1] - target[1]) * (1 - py);
+    let scale = lerp(startScale, 1, land), op = clamp(land * 2.2) * reflowOp, blur = (1 - land) * P.floatBlur;
+    if (w.id === D.scribble) { op *= 1 - scrFade; blur += scrFade * 2; }
+    if (w.id === D.rewrite) op *= (1 - under) * lerp(1, 0.55, rdim);
+    el.style.zIndex = isAdded ? 25 : ''; // the new word sits on top of the tape
+    let shadow = '';
+    const idx = w.id === D.misread ? 3 : -1; // the word that gets fixed lifts; the rest step back
+    if (idx === 3) {
+      scale *= 1 + (P.liftScale - 1) * lift; ty -= P.liftRise * lift;
+      if (lift > 0.01) shadow = `drop-shadow(0 ${5 * lift}px ${6 * lift}px rgba(0,0,0,${P.liftShadow * clamp(lift)}))`;
+    } else op *= 1 - (1 - P.dimOpacity) * dim;
+    const tf = `translate(${tx}px,${ty}px) scale(${scale})`, fl = `${blur > 0.05 ? `blur(${blur}px)` : ''} ${shadow}`.trim();
+    Object.assign(el.style, { left: x + 'px', top: y + 'px', transform: tf, filter: fl, opacity: idx === 3 ? op * (1 - swap) : op });
+    if (w.corrected) {
+      const c = $('#' + w.id + 'c');
+      Object.assign(c.style, { left: x + 'px', top: y + 'px', transform: tf, opacity: op * swap, filter: `${swap < 0.98 ? `blur(${(1 - swap) * 1.5}px)` : ''} ${shadow}`.trim() });
+    }
+    if (w.dotted) $('#' + w.id + 'dot').style.opacity = clamp(land * 2 - 1);
+    L[w.id] = { x, y, w: M.w[w.id] };
+    A[w.id + '.c'] = [x + M.w[w.id] / 2, y + 16];
+  });
+
+  // ---- menu: grows from the word, choices rise in one after another
+  const menuV = v('menu', t), rows = v('rows', t), pick = v('pick', t), mw = L[D.misread], MH = 197;
+  const mx = clamp(mw.x - 6, 16, 402 - 236 - 16);
+  let my = mw.y + 40; if (my + MH > CLOSED - 12) my = mw.y - MH - 8;
+  const menu = $('#menu');
+  Object.assign(menu.style, { left: mx + 'px', top: my + 'px', opacity: clamp(menuV), transform: `translateY(${(1 - menuV) * -6}px) scale(${0.96 + 0.04 * menuV})` });
+  const st = P.rowStagger;
+  [...menu.children].forEach((ch, i) => {
+    const slot = Math.min(i, 3), local = easeOut(clamp((rows - slot * st) / Math.max(0.2, 1 - 3 * st)));
+    ch.style.opacity = local; ch.style.transform = `translateY(${(1 - local) * 8}px)`;
+  });
+  menu.querySelector('.bg').style.opacity = pick;
+  A['menu.row0'] = [mx + 40, my + 24];
+
+  // ---- scribble
+  // the scribble is drawn to the struck word's width
+  const sd = v('scribble.draw', t), base = A[D.scribble + '.c'], spread = (M.w[D.scribble] + 10) / 76;
+  const pts = SCORE.scribble.points.map(([dx, dy]) => [base[0] + dx * spread, base[1] + dy]);
+  const segs = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
+  const lim = segs.reduce((a, b) => a + b, 0) * sd;
+  let d = `M${pts[0][0]} ${pts[0][1]}`, run = 0, pen = pts[0];
+  segs.forEach((len, i) => {
+    if (run >= lim) return; const f = Math.min(1, (lim - run) / len);
+    pen = [lerp(pts[i][0], pts[i + 1][0], f), lerp(pts[i][1], pts[i + 1][1], f)]; d += ` L${pen[0]} ${pen[1]}`; run += len;
+  });
+  $('#scribblePath').setAttribute('d', sd > 0 ? d : '');
+  $('#scribble').style.opacity = 1 - scrFade;
+  A['scribble.pen'] = pen;
+
+  // ---- tape: unrolls left to right and settles; peels right to left
+  const tp = L[D.rewrite], tape = $('#tape'), ts = v('tape.settle', t), tpl = v('tape.peel', t);
+  const tw = Math.round(tp.w + 18), th = 26, sp = clamp(ts);
+  const tp2 = [[0, 0], [tw, 0]];
+  for (let i = 1; i < 6; i++) tp2.push([tw - (i % 2 ? 3 : 0), (th * i) / 6]);
+  tp2.push([tw, th], [0, th]);
+  for (let i = 5; i > 0; i--) tp2.push([i % 2 ? 3 : 0, (th * i) / 6]);
+  $('#tapeSvg').setAttribute('viewBox', `0 0 ${tw} ${th}`);
+  $('#tapePath').setAttribute('d', 'M' + tp2.map((p) => p.join(' ')).join(' L') + ' Z');
+  $('#tapePath').setAttribute('fill', `rgba(255,255,255,${P.tapeOpacity})`);
+  const lifted = (1 - sp) + tpl;
+  Object.assign(tape.style, {
+    width: tw + 'px', left: (tp.x - 9) + 'px', top: (tp.y + 3) + 'px',
+    opacity: ts > 0 ? (1 - tpl * tpl) * clamp(ts * 8) * (1 - under) : 0,
+    clipPath: `inset(-6px ${(1 - sp) * 100 + tpl * 100}% -6px 0)`,
+    transform: `rotate(-1.5deg) translate(${-tpl * 36}px, ${(1 - ts) * -5 - tpl * 8}px) scaleY(${1 + (1 - sp) * 0.06})`,
+    filter: `drop-shadow(0 ${0.5 + lifted * 3.5}px ${1.2 + lifted * 3}px rgba(0,0,0,${0.16 + lifted * 0.05}))`,
+  });
+
+  // ---- finger: only there while touching the glass, settling onto it as it presses
+  const res = (val) => {
+    if (typeof val !== 'string') return val;
+    const [name, off] = val.split('@'), b = A[name] || [201, 437];
+    if (!off) return b; const [dx, dy] = off.split(',').map(Number); return [b[0] + dx, b[1] + dy];
+  };
+  const fp = v('cursor', t, res), press = v('cursor.press', t), f = $('#finger'), size = P.fingerSize;
+  Object.assign(f.style, {
+    width: size + 'px', height: size + 'px', left: fp[0] - size / 2 + 'px', top: fp[1] - size / 2 + 'px',
+    opacity: clamp(press * 1.4), transform: `scale(${1.25 - 0.33 * clamp(press)})`,
+  });
+}
+
+window.seek = seek;
+window.setScore = (s) => { SCORE = s; C = Score.compile(s); P = s.params; D = s.demo; return C; };
+window.ready = (async () => {
+  // ?score=features/fix.json plays a feature clip; the default is the full reel
+  const file = new URLSearchParams(location.search).get('score') || 'score.json';
+  const s = await (await fetch('./' + file + '?' + Date.now())).json();
+  setScore(s);
+  await document.fonts.load('26px Newsreader'); await document.fonts.load('italic 22px Newsreader');
+  await document.fonts.load('700 64px Caveat'); await document.fonts.ready;
+  await build(); seek(0);
+  return { duration: C.duration, fps: C.fps };
+})();
+window.info = () => ({ duration: C.duration, fps: C.fps });
+</script>
+</body>
+</html>

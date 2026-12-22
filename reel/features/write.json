@@ -1,0 +1,969 @@
+{
+ "fps": 30,
+ "size": 1080,
+ "tempo": 0.92,
+ "tail": 1.3,
+ "mode": "write",
+ "scenes": [
+  {
+   "id": "write",
+   "name": "Write, and words float up"
+  }
+ ],
+ "curves": {
+  "Ease out": {
+   "type": "bezier",
+   "v": [
+    0.22,
+    0.7,
+    0.3,
+    1
+   ]
+  },
+  "Glide": {
+   "type": "bezier",
+   "v": [
+    0.55,
+    0,
+    0.3,
+    1
+   ]
+  },
+  "Drawer": {
+   "type": "bezier",
+   "v": [
+    0.3,
+    0.7,
+    0.12,
+    1
+   ]
+  },
+  "Settle": {
+   "type": "spring",
+   "bounce": 0.04
+  },
+  "Soft pop": {
+   "type": "spring",
+   "bounce": 0.12
+  },
+  "Pen": {
+   "type": "bezier",
+   "v": [
+    0.35,
+    0.05,
+    0.65,
+    0.95
+   ]
+  },
+  "Lift away": {
+   "type": "bezier",
+   "v": [
+    0.4,
+    0,
+    0.55,
+    0.85
+   ]
+  },
+  "Dolly": {
+   "type": "bezier",
+   "v": [
+    0.55,
+    0,
+    0.1,
+    1
+   ]
+  },
+  "Linear": {
+   "type": "linear"
+  }
+ },
+ "roles": {
+  "enter": "Ease out",
+  "exit": "Ease out",
+  "move": "Glide",
+  "panel": "Drawer",
+  "land": "Settle",
+  "lift": "Settle",
+  "press": "Ease out",
+  "write": "Pen",
+  "tape": "Soft pop",
+  "peel": "Lift away",
+  "camera": "Dolly"
+ },
+ "params": {
+  "cameraZoom": 1,
+  "liftScale": 1.05,
+  "liftRise": 2,
+  "liftShadow": 0.22,
+  "dimOpacity": 0.35,
+  "landMorph": 0.5,
+  "landArc": 0.25,
+  "floatBlur": 2,
+  "rowStagger": 0.16,
+  "tapeOpacity": 0.74,
+  "fingerSize": 44,
+  "inkWeight": 6.7
+ },
+ "cues": [
+  {
+   "gap": 0,
+   "id": "set-push",
+   "scene": "write",
+   "label": "Note already open",
+   "track": "push",
+   "from": 1,
+   "to": 1,
+   "dur": 0.001,
+   "curve": "Linear"
+  },
+  {
+   "gap": 0,
+   "id": "set-cam",
+   "scene": "write",
+   "label": "Framed on the writing",
+   "track": "cam",
+   "from": [
+    201,
+    372,
+    1.5
+   ],
+   "to": [
+    201,
+    372,
+    1.5
+   ],
+   "dur": 0.001,
+   "curve": "Linear"
+  },
+  {
+   "gap": 0.6,
+   "id": "write0",
+   "scene": "write",
+   "label": "Write “It”",
+   "kind": "write",
+   "ink": "ink0",
+   "dur": 0.18,
+   "curve": "role:write"
+  },
+  {
+   "gap": 0.06,
+   "id": "land0",
+   "scene": "write",
+   "label": "“It” floats up",
+   "track": "land.w0",
+   "from": 0,
+   "to": 1,
+   "dur": 0.75,
+   "curve": "role:land",
+   "after": "write0"
+  },
+  {
+   "gap": 0,
+   "id": "inkOut0",
+   "scene": "write",
+   "label": "Ink “It” lifts off",
+   "track": "fade.ink0",
+   "from": 0,
+   "to": 1,
+   "dur": 0.32,
+   "curve": "role:exit",
+   "with": "land0"
+  },
+  {
+   "gap": 0,
+   "id": "promptOut",
+   "scene": "write",
+   "label": "Prompt fades",
+   "track": "prompt",
+   "from": 1,
+   "to": 0,
+   "dur": 0.4,
+   "curve": "role:exit",
+   "with": "land0"
+  },
+  {
+   "gap": 0.05,
+   "id": "write1",
+   "scene": "write",
+   "label": "Write “is”",
+   "kind": "write",
+   "ink": "ink1",
+   "dur": 0.12,
+   "curve": "role:write",
+   "after": "write0"
+  },
+  {
+   "gap": 0.06,
+   "id": "land1",
+   "scene": "write",
+   "label": "“is” floats up",
+   "track": "land.w1",
+   "from": 0,
+   "to": 1,
+   "dur": 0.75,
+   "curve": "role:land",
+   "after": "write1"
+  },
+  {
+   "gap": 0,
+   "id": "inkOut1",
+   "scene": "write",
+   "label": "Ink “is” lifts off",
+   "track": "fade.ink1",
+   "from": 0,
+   "to": 1,
+   "dur": 0.32,
+   "curve": "role:exit",
+   "with": "land1"
+  },
+  {
+   "gap": 0.05,
+   "id": "write2",
+   "scene": "write",
+   "label": "Write “a”",
+   "kind": "write",
+   "ink": "ink2",
+   "dur": 0.13,
+   "curve": "role:write",
+   "after": "write1"
+  },
+  {
+   "gap": 0.06,
+   "id": "land2",
+   "scene": "write",
+   "label": "“a” floats up",
+   "track": "land.w2",
+   "from": 0,
+   "to": 1,
+   "dur": 0.75,
+   "curve": "role:land",
+   "after": "write2"
+  },
+  {
+   "gap": 0,
+   "id": "inkOut2",
+   "scene": "write",
+   "label": "Ink “a” lifts off",
+   "track": "fade.ink2",
+   "from": 0,
+   "to": 1,
+   "dur": 0.32,
+   "curve": "role:exit",
+   "with": "land2"
+  },
+  {
+   "gap": 0.05,
+   "id": "write3",
+   "scene": "write",
+   "label": "Write “lovely”",
+   "kind": "write",
+   "ink": "ink3",
+   "dur": 0.25,
+   "curve": "role:write",
+   "after": "write2"
+  },
+  {
+   "gap": 0.06,
+   "id": "land3",
+   "scene": "write",
+   "label": "“lovely” floats up",
+   "track": "land.w3",
+   "from": 0,
+   "to": 1,
+   "dur": 0.75,
+   "curve": "role:land",
+   "after": "write3"
+  },
+  {
+   "gap": 0,
+   "id": "inkOut3",
+   "scene": "write",
+   "label": "Ink “lovely” lifts off",
+   "track": "fade.ink3",
+   "from": 0,
+   "to": 1,
+   "dur": 0.32,
+   "curve": "role:exit",
+   "with": "land3"
+  },
+  {
+   "gap": 0.05,
+   "id": "write4",
+   "scene": "write",
+   "label": "Write “language,”",
+   "kind": "write",
+   "ink": "ink4",
+   "dur": 0.54,
+   "curve": "role:write",
+   "after": "write3"
+  },
+  {
+   "gap": 0.06,
+   "id": "land4",
+   "scene": "write",
+   "label": "“language,” floats up",
+   "track": "land.w4",
+   "from": 0,
+   "to": 1,
+   "dur": 0.75,
+   "curve": "role:land",
+   "after": "write4"
+  },
+  {
+   "gap": 0,
+   "id": "inkOut4",
+   "scene": "write",
+   "label": "Ink “language,” lifts off",
+   "track": "fade.ink4",
+   "from": 0,
+   "to": 1,
+   "dur": 0.32,
+   "curve": "role:exit",
+   "with": "land4"
+  },
+  {
+   "gap": 0.05,
+   "id": "write5",
+   "scene": "write",
+   "label": "Write “but”",
+   "kind": "write",
+   "ink": "ink5",
+   "dur": 0.18,
+   "curve": "role:write",
+   "after": "write4"
+  },
+  {
+   "gap": 0.06,
+   "id": "land5",
+   "scene": "write",
+   "label": "“but” floats up",
+   "track": "land.w5",
+   "from": 0,
+   "to": 1,
+   "dur": 0.75,
+   "curve": "role:land",
+   "after": "write5"
+  },
+  {
+   "gap": 0,
+   "id": "inkOut5",
+   "scene": "write",
+   "label": "Ink “but” lifts off",
+   "track": "fade.ink5",
+   "from": 0,
+   "to": 1,
+   "dur": 0.32,
+   "curve": "role:exit",
+   "with": "land5"
+  },
+  {
+   "gap": 0.05,
+   "id": "write6",
+   "scene": "write",
+   "label": "Write “it”",
+   "kind": "write",
+   "ink": "ink6",
+   "dur": 0.16,
+   "curve": "role:write",
+   "after": "write5"
+  },
+  {
+   "gap": 0.06,
+   "id": "land6",
+   "scene": "write",
+   "label": "“it” floats up",
+   "track": "land.w6",
+   "from": 0,
+   "to": 1,
+   "dur": 0.75,
+   "curve": "role:land",
+   "after": "write6"
+  },
+  {
+   "gap": 0,
+   "id": "inkOut6",
+   "scene": "write",
+   "label": "Ink “it” lifts off",
+   "track": "fade.ink6",
+   "from": 0,
+   "to": 1,
+   "dur": 0.32,
+   "curve": "role:exit",
+   "with": "land6"
+  },
+  {
+   "gap": 0.05,
+   "id": "write7",
+   "scene": "write",
+   "label": "Write “takes”",
+   "kind": "write",
+   "ink": "ink7",
+   "dur": 0.3,
+   "curve": "role:write",
+   "after": "write6"
+  },
+  {
+   "gap": 0.06,
+   "id": "land7",
+   "scene": "write",
+   "label": "“takes” floats up",
+   "track": "land.w7",
+   "from": 0,
+   "to": 1,
+   "dur": 0.75,
+   "curve": "role:land",
+   "after": "write7"
+  },
+  {
+   "gap": 0,
+   "id": "inkOut7",
+   "scene": "write",
+   "label": "Ink “takes” lifts off",
+   "track": "fade.ink7",
+   "from": 0,
+   "to": 1,
+   "dur": 0.32,
+   "curve": "role:exit",
+   "with": "land7"
+  },
+  {
+   "gap": 0.05,
+   "id": "write8",
+   "scene": "write",
+   "label": "Write “a”",
+   "kind": "write",
+   "ink": "ink8",
+   "dur": 0.13,
+   "curve": "role:write",
+   "after": "write7"
+  },
+  {
+   "gap": 0.06,
+   "id": "land8",
+   "scene": "write",
+   "label": "“a” floats up",
+   "track": "land.w8",
+   "from": 0,
+   "to": 1,
+   "dur": 0.75,
+   "curve": "role:land",
+   "after": "write8"
+  },
+  {
+   "gap": 0,
+   "id": "inkOut8",
+   "scene": "write",
+   "label": "Ink “a” lifts off",
+   "track": "fade.ink8",
+   "from": 0,
+   "to": 1,
+   "dur": 0.32,
+   "curve": "role:exit",
+   "with": "land8"
+  },
+  {
+   "gap": 0.05,
+   "id": "write9",
+   "scene": "write",
+   "label": "Write “very”",
+   "kind": "write",
+   "ink": "ink9",
+   "dur": 0.19,
+   "curve": "role:write",
+   "after": "write8"
+  },
+  {
+   "gap": 0.06,
+   "id": "land9",
+   "scene": "write",
+   "label": "“very” floats up",
+   "track": "land.w9",
+   "from": 0,
+   "to": 1,
+   "dur": 0.75,
+   "curve": "role:land",
+   "after": "write9"
+  },
+  {
+   "gap": 0,
+   "id": "inkOut9",
+   "scene": "write",
+   "label": "Ink “very” lifts off",
+   "track": "fade.ink9",
+   "from": 0,
+   "to": 1,
+   "dur": 0.32,
+   "curve": "role:exit",
+   "with": "land9"
+  },
+  {
+   "gap": 0.05,
+   "id": "write10",
+   "scene": "write",
+   "label": "Write “long”",
+   "kind": "write",
+   "ink": "ink10",
+   "dur": 0.22,
+   "curve": "role:write",
+   "after": "write9"
+  },
+  {
+   "gap": 0.06,
+   "id": "land10",
+   "scene": "write",
+   "label": "“long” floats up",
+   "track": "land.w10",
+   "from": 0,
+   "to": 1,
+   "dur": 0.75,
+   "curve": "role:land",
+   "after": "write10"
+  },
+  {
+   "gap": 0,
+   "id": "inkOut10",
+   "scene": "write",
+   "label": "Ink “long” lifts off",
+   "track": "fade.ink10",
+   "from": 0,
+   "to": 1,
+   "dur": 0.32,
+   "curve": "role:exit",
+   "with": "land10"
+  },
+  {
+   "gap": 0.05,
+   "id": "write11",
+   "scene": "write",
+   "label": "Write “time”",
+   "kind": "write",
+   "ink": "ink11",
+   "dur": 0.27,
+   "curve": "role:write",
+   "after": "write10"
+  },
+  {
+   "gap": 0.06,
+   "id": "land11",
+   "scene": "write",
+   "label": "“time” floats up",
+   "track": "land.w11",
+   "from": 0,
+   "to": 1,
+   "dur": 0.75,
+   "curve": "role:land",
+   "after": "write11"
+  },
+  {
+   "gap": 0,
+   "id": "inkOut11",
+   "scene": "write",
+   "label": "Ink “time” lifts off",
+   "track": "fade.ink11",
+   "from": 0,
+   "to": 1,
+   "dur": 0.32,
+   "curve": "role:exit",
+   "with": "land11"
+  },
+  {
+   "gap": 0.05,
+   "id": "write12",
+   "scene": "write",
+   "label": "Write “to”",
+   "kind": "write",
+   "ink": "ink12",
+   "dur": 0.15,
+   "curve": "role:write",
+   "after": "write11"
+  },
+  {
+   "gap": 0.06,
+   "id": "land12",
+   "scene": "write",
+   "label": "“to” floats up",
+   "track": "land.w12",
+   "from": 0,
+   "to": 1,
+   "dur": 0.75,
+   "curve": "role:land",
+   "after": "write12"
+  },
+  {
+   "gap": 0,
+   "id": "inkOut12",
+   "scene": "write",
+   "label": "Ink “to” lifts off",
+   "track": "fade.ink12",
+   "from": 0,
+   "to": 1,
+   "dur": 0.32,
+   "curve": "role:exit",
+   "with": "land12"
+  },
+  {
+   "gap": 0.05,
+   "id": "write13",
+   "scene": "write",
+   "label": "Write “say”",
+   "kind": "write",
+   "ink": "ink13",
+   "dur": 0.2,
+   "curve": "role:write",
+   "after": "write12"
+  },
+  {
+   "gap": 0.06,
+   "id": "land13",
+   "scene": "write",
+   "label": "“say” floats up",
+   "track": "land.w13",
+   "from": 0,
+   "to": 1,
+   "dur": 0.75,
+   "curve": "role:land",
+   "after": "write13"
+  },
+  {
+   "gap": 0,
+   "id": "inkOut13",
+   "scene": "write",
+   "label": "Ink “say” lifts off",
+   "track": "fade.ink13",
+   "from": 0,
+   "to": 1,
+   "dur": 0.32,
+   "curve": "role:exit",
+   "with": "land13"
+  },
+  {
+   "gap": 0.05,
+   "id": "write14",
+   "scene": "write",
+   "label": "Write “anything”",
+   "kind": "write",
+   "ink": "ink14",
+   "dur": 0.36,
+   "curve": "role:write",
+   "after": "write13"
+  },
+  {
+   "gap": 0.06,
+   "id": "land14",
+   "scene": "write",
+   "label": "“anything” floats up",
+   "track": "land.w14",
+   "from": 0,
+   "to": 1,
+   "dur": 0.75,
+   "curve": "role:land",
+   "after": "write14"
+  },
+  {
+   "gap": 0,
+   "id": "inkOut14",
+   "scene": "write",
+   "label": "Ink “anything” lifts off",
+   "track": "fade.ink14",
+   "from": 0,
+   "to": 1,
+   "dur": 0.32,
+   "curve": "role:exit",
+   "with": "land14"
+  },
+  {
+   "gap": 0.05,
+   "id": "write15",
+   "scene": "write",
+   "label": "Write “in”",
+   "kind": "write",
+   "ink": "ink15",
+   "dur": 0.14,
+   "curve": "role:write",
+   "after": "write14"
+  },
+  {
+   "gap": 0.06,
+   "id": "land15",
+   "scene": "write",
+   "label": "“in” floats up",
+   "track": "land.w15",
+   "from": 0,
+   "to": 1,
+   "dur": 0.75,
+   "curve": "role:land",
+   "after": "write15"
+  },
+  {
+   "gap": 0,
+   "id": "inkOut15",
+   "scene": "write",
+   "label": "Ink “in” lifts off",
+   "track": "fade.ink15",
+   "from": 0,
+   "to": 1,
+   "dur": 0.32,
+   "curve": "role:exit",
+   "with": "land15"
+  },
+  {
+   "gap": 0.05,
+   "id": "write16",
+   "scene": "write",
+   "label": "Write “it”",
+   "kind": "write",
+   "ink": "ink16",
+   "dur": 0.16,
+   "curve": "role:write",
+   "after": "write15"
+  },
+  {
+   "gap": 0.06,
+   "id": "land16",
+   "scene": "write",
+   "label": "“it” floats up",
+   "track": "land.w16",
+   "from": 0,
+   "to": 1,
+   "dur": 0.75,
+   "curve": "role:land",
+   "after": "write16"
+  },
+  {
+   "gap": 0,
+   "id": "inkOut16",
+   "scene": "write",
+   "label": "Ink “it” lifts off",
+   "track": "fade.ink16",
+   "from": 0,
+   "to": 1,
+   "dur": 0.32,
+   "curve": "role:exit",
+   "with": "land16"
+  }
+ ],
+ "demo": {
+  "misread": "w3",
+  "choices": [
+   "lovely",
+   "lively",
+   "lowly"
+  ],
+  "scribble": "w9",
+  "rewrite": "w9",
+  "added": [],
+  "rewriteInk": "ink17"
+ },
+ "words": [
+  {
+   "id": "w0",
+   "text": "It"
+  },
+  {
+   "id": "w1",
+   "text": "is"
+  },
+  {
+   "id": "w2",
+   "text": "a"
+  },
+  {
+   "id": "w3",
+   "text": "lovely"
+  },
+  {
+   "id": "w4",
+   "text": "language,"
+  },
+  {
+   "id": "w5",
+   "text": "but"
+  },
+  {
+   "id": "w6",
+   "text": "it"
+  },
+  {
+   "id": "w7",
+   "text": "takes"
+  },
+  {
+   "id": "w8",
+   "text": "a"
+  },
+  {
+   "id": "w9",
+   "text": "very"
+  },
+  {
+   "id": "w10",
+   "text": "long"
+  },
+  {
+   "id": "w11",
+   "text": "time"
+  },
+  {
+   "id": "w12",
+   "text": "to"
+  },
+  {
+   "id": "w13",
+   "text": "say"
+  },
+  {
+   "id": "w14",
+   "text": "anything"
+  },
+  {
+   "id": "w15",
+   "text": "in"
+  },
+  {
+   "id": "w16",
+   "text": "it"
+  }
+ ],
+ "layouts": {
+  "A": [
+   "w0",
+   "w1",
+   "w2",
+   "w3",
+   "w4",
+   "w5",
+   "w6",
+   "w7",
+   "w8",
+   "w9",
+   "w10",
+   "w11",
+   "w12",
+   "w13",
+   "w14",
+   "w15",
+   "w16"
+  ],
+  "B": [
+   "w0",
+   "w1",
+   "w2",
+   "w3",
+   "w4",
+   "w5",
+   "w6",
+   "w7",
+   "w8",
+   "w9",
+   "w10",
+   "w11",
+   "w12",
+   "w13",
+   "w14",
+   "w15",
+   "w16"
+  ],
+  "C": [
+   "w0",
+   "w1",
+   "w2",
+   "w3",
+   "w4",
+   "w5",
+   "w6",
+   "w7",
+   "w8",
+   "w9",
+   "w10",
+   "w11",
+   "w12",
+   "w13",
+   "w14",
+   "w15",
+   "w16"
+  ]
+ },
+ "ink": [
+  {
+   "id": "ink0",
+   "text": "It"
+  },
+  {
+   "id": "ink1",
+   "text": "is"
+  },
+  {
+   "id": "ink2",
+   "text": "a"
+  },
+  {
+   "id": "ink3",
+   "text": "lovely"
+  },
+  {
+   "id": "ink4",
+   "text": "language,"
+  },
+  {
+   "id": "ink5",
+   "text": "but"
+  },
+  {
+   "id": "ink6",
+   "text": "it"
+  },
+  {
+   "id": "ink7",
+   "text": "takes"
+  },
+  {
+   "id": "ink8",
+   "text": "a"
+  },
+  {
+   "id": "ink9",
+   "text": "very"
+  },
+  {
+   "id": "ink10",
+   "text": "long"
+  },
+  {
+   "id": "ink11",
+   "text": "time"
+  },
+  {
+   "id": "ink12",
+   "text": "to"
+  },
+  {
+   "id": "ink13",
+   "text": "say"
+  },
+  {
+   "id": "ink14",
+   "text": "anything"
+  },
+  {
+   "id": "ink15",
+   "text": "in"
+  },
+  {
+   "id": "ink16",
+   "text": "it"
+  }
+ ],
+ "scribble": {
+  "target": "w9.c",
+  "points": [
+   [
+    -40,
+    7
+   ],
+   [
+    40,
+    -7
+   ]
+  ]
+ }
+}
