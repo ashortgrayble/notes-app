@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inkwell reel studio</title>
+<style>
+:root{--ink:#161616;--mut:#8b8b86;--line:#e4e4e0;--acc:#5b48d6;--bg:#f3f3f0;--side:#141414}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font:13px/1.4 -apple-system,'SF Pro Text',system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow:hidden}
+#app{display:grid;grid-template-columns:220px 1fr 350px;grid-template-rows:1fr 310px;height:100vh}
+button{font:inherit;color:inherit;background:#fff;border:1px solid #d7d7d2;border-radius:8px;padding:5px 10px;cursor:pointer;transition:transform .12s cubic-bezier(.23,1,.32,1),border-color .12s}
+button:hover{border-color:#999}button:active{transform:scale(.97)}button.on{background:#161616;color:#fff;border-color:#161616}
+input[type=range]{accent-color:var(--acc);width:100%}
+input[type=number],input[type=text],select{font:inherit;padding:4px 6px;border:1px solid #d7d7d2;border-radius:6px;background:#fff;font-variant-numeric:tabular-nums;width:100%}
+/* sidebar */
+#side{grid-row:1/3;background:var(--side);color:#eee;padding:20px 12px 14px;display:flex;flex-direction:column;gap:4px;overflow:auto}
+#side h1{font:500 23px 'Iowan Old Style',Palatino,Georgia,serif;margin:0 8px}
+#side .sub{margin:2px 8px 16px;color:#8a8a85;font-size:12px}
+#side h2{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#77776f;margin:12px 8px 4px;font-weight:600}
+.scene{display:flex;justify-content:space-between;align-items:baseline;padding:7px 8px;border-radius:8px;cursor:pointer;color:#ddd}
+.scene small{color:#77776f;font-variant-numeric:tabular-nums}.scene:hover{background:#202020}
+.scene.on{background:#262626;color:#fff}.scene.on small{color:#b9adff}
+.pace{margin:4px 8px;color:#bbb;font-size:12px}.pace b{color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
+#side .spacer{flex:1}
+#side button{background:#1f1f1f;border-color:#333;color:#eee;width:100%}#side button:hover{border-color:#666}
+#side button.pri{background:#fff;color:#111;border-color:#fff}
+#side .two{display:flex;gap:6px}
+/* stage */
+#stagewrap{position:relative;overflow:hidden}
+#scaler{position:absolute;width:1080px;height:1080px;transform-origin:0 0;background:#fff;box-shadow:0 0 0 1px var(--line);border-radius:4px;overflow:hidden}
+#pv{border:0;width:1080px;height:1080px;display:block;pointer-events:none}
+/* right panel */
+#right{display:flex;flex-direction:column;border-left:1px solid var(--line);background:#fbfbf9;min-height:0}
+#tabs{display:flex;gap:4px;padding:10px 12px;border-bottom:1px solid var(--line)}
+#tabs button{flex:1;border-color:transparent;background:transparent}#tabs button.on{background:#161616;color:#fff}
+#pane{overflow:auto;padding:12px 14px 20px;flex:1}
+.sec{margin:0 0 16px}
+.sec h3{margin:0 0 8px;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);font-weight:600;display:flex;justify-content:space-between}
+.field{display:grid;grid-template-columns:84px 1fr 58px;gap:8px;align-items:center;margin:7px 0}
+.field>label{font-size:12px;color:#555}
+.field.wide{grid-template-columns:84px 1fr}
+.hint{color:var(--mut);font-size:11.5px;margin:4px 0 0}
+.curves{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cchip{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font-size:11px;text-align:center;transition:transform .12s cubic-bezier(.23,1,.32,1)}
+.cchip:hover{border-color:#aaa}.cchip:active{transform:scale(.97)}.cchip.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.cchip svg{width:100%;height:34px}
+.cchip small{color:var(--mut)}
+.role{display:grid;grid-template-columns:1fr 128px 36px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid #efefeb}
+.role b{font-weight:500;display:block}.role small{color:var(--mut);font-size:11px}
+.role svg{width:36px;height:26px;background:#f1f1ee;border-radius:5px}
+#graph{width:100%;height:210px;background:#fff;border:1px solid var(--line);border-radius:10px;touch-action:none;display:block}
+#demo{position:relative;height:54px;background:#fff;border:1px solid var(--line);border-radius:10px;margin-top:8px;overflow:hidden}
+#demo i{position:absolute;top:13px;left:12px;width:28px;height:28px;border-radius:8px;background:#161616}
+.seg{display:flex;gap:4px;margin:8px 0}.seg button{flex:1;padding:4px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.presets{display:flex;flex-direction:column;gap:6px}
+.preset{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 10px}
+.preset span{color:var(--mut);font-size:11px}
+/* timeline */
+#tl{grid-column:2/4;background:#fff;border-top:1px solid var(--line);display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
+#resize{position:absolute;left:0;right:0;top:-4px;height:8px;cursor:ns-resize;z-index:20}
+#resize:hover{background:linear-gradient(transparent 3px,var(--acc) 3px,var(--acc) 5px,transparent 5px)}
+#bar{display:flex;gap:8px;align-items:center;padding:7px 12px;border-bottom:1px solid var(--line)}
+#bar .time{font-variant-numeric:tabular-nums;min-width:90px;color:#444}
+#bar .tip{margin-left:auto;color:var(--mut);font-size:11.5px}
+#scroll{position:relative;overflow:auto;flex:1}
+#inner{position:relative}
+.tr{display:flex;height:24px;align-items:center}
+.tr .lab{position:sticky;left:0;z-index:5;width:190px;flex:none;padding:0 10px 0 14px;background:#fff;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-right:1px solid var(--line);height:100%;display:flex;align-items:center;gap:6px;cursor:pointer}
+.tr.scn{height:28px;background:#fafaf8}.tr.scn .lab{font-weight:600;background:#fafaf8}
+.tr.cue .lab{color:#555;padding-left:26px}
+.tr.cue.sel .lab{color:var(--acc);font-weight:600}
+.lane{position:relative;height:100%;flex:none}
+.ruler{position:sticky;top:0;z-index:8;background:#fff;border-bottom:1px solid var(--line);height:24px}
+.ruler .lane{cursor:ew-resize}
+.tick{position:absolute;top:0;height:100%;border-left:1px solid #ecece8;font-size:10.5px;color:#999;padding:5px 0 0 4px;pointer-events:none}
+.sbar{position:absolute;top:9px;height:10px;border-radius:3px;background:#dcdcd6}
+.cb{position:absolute;top:3px;height:18px;border-radius:5px;background:#e9e7fb;border:1px solid #cfc9f6;color:#3b2fa0;font-size:10.5px;line-height:16px;padding:0 6px;white-space:nowrap;overflow:hidden;cursor:grab;user-select:none}
+.cb:hover{border-color:var(--acc)}
+.cb.sel{background:var(--acc);border-color:var(--acc);color:#fff}
+.cb.tap{background:#f1f1ee;border-color:#d9d9d4;color:#555}.cb.tap.sel{background:#161616;border-color:#161616;color:#fff}
+.cb.write{background:#eef4ec;border-color:#cfe0ca;color:#3d5a36}.cb.write.sel{background:#3d5a36;color:#fff}
+.cb .grip{position:absolute;right:0;top:0;bottom:0;width:7px;cursor:ew-resize}
+.cb .grip:after{content:'';position:absolute;right:2px;top:4px;bottom:4px;width:2px;border-radius:1px;background:currentColor;opacity:.35}
+.link{position:absolute;top:11px;height:0;border-top:1px dashed #c9c4ee;pointer-events:none}
+#ph{position:absolute;top:0;bottom:0;width:0;border-left:1.5px solid #161616;z-index:7;pointer-events:none}
+#ph:before{content:'';position:absolute;top:0;left:-6px;border:6px solid transparent;border-top:8px solid #161616}
+#snapline{position:absolute;top:0;bottom:0;width:0;border-left:1px solid var(--acc);z-index:6;pointer-events:none;display:none}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:8px 14px;border-radius:9px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:99}
+</style>
+</head>
+<body>
+<div id="app">
+ <aside id="side">
+  <h1>Inkwell reel</h1><div class="sub">Pick a cue, shape its timing and curve. Your curves live in Style.</div>
+  <h2>Scenes</h2><div id="scenes"></div>
+  <h2>Pace</h2>
+  <div class="pace">Whole reel <b id="paceOut">1.00×</b></div>
+  <div style="margin:0 8px"><input id="pace" type="range" min="0.6" max="1.6" step="0.01"></div>
+  <div class="pace" id="lenOut"></div>
+  <div class="spacer"></div>
+  <div class="two"><button id="undo">Undo</button><button id="redo">Redo</button></div>
+  <button id="revert">Revert to saved</button>
+  <button id="save">Save</button>
+  <button id="export" class="pri">Export MP4</button>
+ </aside>
+ <main id="stagewrap"><div id="scaler"><iframe id="pv"></iframe></div></main>
+ <section id="right">
+  <div id="tabs"><button data-tab="cue" class="on">Cue</button><button data-tab="style">Style</button><button data-tab="feel">Feel</button></div>
+  <div id="pane"></div>
+ </section>
+ <section id="tl">
+  <div id="resize" title="Drag to resize the timeline"></div>
+  <div id="bar">
+   <button id="play">Play</button><button id="loop">Loop</button><button id="prev" title="Back one frame (←)">◀</button><button id="next" title="Forward one frame (→)">▶</button>
+   <span class="time" id="time"></span>
+   <label style="color:#777;display:flex;gap:6px;align-items:center">Zoom <input id="zoom" type="range" min="20" max="220" style="width:120px"></label>
+   <button id="fit">Whole reel</button>
+   <span class="tip">Click a scene to zoom in · drag a cue to move it (what follows comes along) · drag its right edge for length · double-click to loop it · Space plays</span>
+  </div>
+  <div id="scroll"><div id="inner"></div></div>
+ </section>
+</div>
+<div id="toast"></div>
+<script src="/reel/score.js"></script>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const FR = 1 / 30, GUT = 190, clamp = Score.clamp;
+const r2 = (n) => Math.round(n * 1000) / 1000;
+let S, C, saved, t = 0, playing = false, loopRange = null, selId = null, tab = 'cue', selCurve = null, zoom = 60;
+let undoStack = [], redoStack = [], focus = 0;
+const pv = $('#pv'), win = () => pv.contentWindow;
+// which video this studio is editing: ?score=features/fix.json, or the full reel by default
+const FILE = new URLSearchParams(location.search).get('score') || 'score.json';
+const CLIPS = [['score.json', 'Highlight reel'], ['features/write.json', 'Feature: writing'], ['features/fix.json', 'Feature: fix a word'], ['features/scribble.json', 'Feature: strike out'], ['features/rewrite.json', 'Feature: rewrite']];
+
+const ROLE_INFO = {
+  enter: 'Things appearing', exit: 'Things leaving', move: 'Things sliding into place', panel: 'Sheets and screens',
+  land: 'Words floating up', lift: 'The chosen word', press: 'Fingertip presses', write: 'Pen speed', tape: 'Tape going on', peel: 'Tape coming off',
+  camera: 'Camera moves',
+};
+const FEEL = {
+  cameraZoom: ['Camera closeness', 0, 1.3, 0.01],
+  liftScale: ['Lift size', 1, 1.2, 0.005], liftRise: ['Lift height', 0, 10, 0.5], liftShadow: ['Lift shadow', 0, 0.6, 0.01],
+  dimOpacity: ['Dimmed words', 0, 1, 0.01], landMorph: ['Ink → word morph', 0, 1, 0.01], landArc: ['Float arc', 0, 1, 0.01],
+  floatBlur: ['Float blur', 0, 6, 0.1], rowStagger: ['Menu stagger', 0, 0.3, 0.01], tapeOpacity: ['Tape opacity', 0.3, 1, 0.01],
+  fingerSize: ['Fingertip size', 24, 80, 1], inkWeight: ['Ink weight', 1.5, 7, 0.1],
+};
+const BUILT_IN = {
+  Calm: { tempo: 0.92, curves: { 'Ease out': { type: 'bezier', v: [0.22, 0.7, 0.3, 1] }, Glide: { type: 'bezier', v: [0.55, 0, 0.3, 1] }, Drawer: { type: 'bezier', v: [0.3, 0.7, 0.12, 1] }, Settle: { type: 'spring', bounce: 0.04 }, 'Soft pop': { type: 'spring', bounce: 0.12 }, Pen: { type: 'bezier', v: [0.35, 0.05, 0.65, 0.95] }, 'Lift away': { type: 'bezier', v: [0.4, 0, 0.55, 0.85] }, Dolly: { type: 'bezier', v: [0.55, 0, 0.1, 1] }, Linear: { type: 'linear' } } },
+  Crisp: { tempo: 1.15, curves: { 'Ease out': { type: 'bezier', v: [0.16, 1, 0.3, 1] }, Glide: { type: 'bezier', v: [0.77, 0, 0.175, 1] }, Drawer: { type: 'bezier', v: [0.25, 0.9, 0.1, 1] }, Settle: { type: 'spring', bounce: 0.06 }, 'Soft pop': { type: 'spring', bounce: 0.2 }, Pen: { type: 'bezier', v: [0.3, 0.1, 0.6, 1] }, 'Lift away': { type: 'bezier', v: [0.6, 0, 0.85, 0.4] }, Dolly: { type: 'bezier', v: [0.65, 0, 0.2, 1] }, Linear: { type: 'linear' } } },
+  Playful: { tempo: 1, curves: { 'Ease out': { type: 'spring', bounce: 0.18 }, Glide: { type: 'spring', bounce: 0.12 }, Drawer: { type: 'spring', bounce: 0.14 }, Settle: { type: 'spring', bounce: 0.34 }, 'Soft pop': { type: 'spring', bounce: 0.45 }, Pen: { type: 'bezier', v: [0.4, 0, 0.6, 1] }, 'Lift away': { type: 'bezier', v: [0.5, -0.3, 0.8, 0.5] }, Dolly: { type: 'spring', bounce: 0.06 }, Linear: { type: 'linear' } } },
+};
+
+function toast(m) { const e = $('#toast'); e.textContent = m; e.style.opacity = 1; clearTimeout(toast.h); toast.h = setTimeout(() => (e.style.opacity = 0), 1900); }
+
+// ---------- state
+function recompile() { C = Score.compile(S); if (win().setScore) { win().setScore(S); win().seek(t); } }
+function remember() { undoStack.push(JSON.stringify(S)); if (undoStack.length > 100) undoStack.shift(); redoStack = []; }
+function edited(what = 'all') {
+  recompile(); $('#save').textContent = JSON.stringify(S) !== saved ? 'Save •' : 'Save';
+  if (what === 'all' || what === 'timeline') renderTimeline();
+  renderSide();
+  if (what === 'all') renderPane();
+}
+function restore(json) { S = JSON.parse(json); recompile(); edited(); }
+$('#undo').onclick = () => { if (!undoStack.length) return; redoStack.push(JSON.stringify(S)); restore(undoStack.pop()); };
+$('#redo').onclick = () => { if (!redoStack.length) return; undoStack.push(JSON.stringify(S)); restore(redoStack.pop()); };
+$('#revert').onclick = () => { if (JSON.stringify(S) === saved || confirm('Discard unsaved changes?')) { remember(); restore(saved); } };
+async function save() { await fetch('/reel/api/save?score=' + FILE, { method: 'POST', body: JSON.stringify(S) }); saved = JSON.stringify(S); edited('side'); toast('Saved to ' + FILE); }
+$('#save').onclick = save;
+$('#export').onclick = async () => {
+  await save(); toast('Rendering the MP4… about a minute'); $('#export').textContent = 'Rendering…';
+  await fetch('/reel/api/export?score=' + FILE, { method: 'POST' });
+  const poll = setInterval(async () => {
+    const j = await (await fetch('/reel/api/job')).json();
+    if (j.state === 'done') { clearInterval(poll); $('#export').textContent = 'Export MP4'; toast('Exported reel/' + j.file); }
+    if (j.state === 'failed') { clearInterval(poll); $('#export').textContent = 'Export MP4'; toast('Export failed — see the server log'); }
+  }, 1500);
+};
+
+// ---------- sidebar
+function renderSide() {
+  $('#scenes').innerHTML = C.scenes.map((s, i) => `<div class="scene ${loopRange && loopRange.scene === i ? 'on' : ''}" data-i="${i}">${s.name}<small>${s.t0.toFixed(1)}–${s.t1.toFixed(1)}s</small></div>`).join('');
+  $$('.scene').forEach((e) => (e.onclick = () => { const i = +e.dataset.i, s = C.scenes[i]; loopRange = { a: s.t0, b: s.t1, scene: i }; $('#loop').classList.add('on'); focusScene(i); seek(s.t0); play(true); renderSide(); }));
+  $('#pace').value = S.tempo; $('#paceOut').textContent = S.tempo.toFixed(2) + '×';
+  $('#lenOut').textContent = `Length ${C.duration.toFixed(1)}s`;
+}
+$('#pace').onpointerdown = () => remember();
+$('#pace').oninput = (e) => { S.tempo = Number(e.target.value); edited('timeline'); };
+
+// ---------- timeline
+const X = (s) => s * zoom;
+const cueById = (id) => S.cues.find((c) => c.id === id);
+function renderTimeline() {
+  const W = X(C.duration) + 80;
+  let h = `<div class="tr ruler"><div class="lab">${C.duration.toFixed(2)}s</div><div class="lane" style="width:${W}px">`;
+  const step = zoom > 90 ? 0.5 : 1;
+  for (let s = 0; s <= C.duration + 0.001; s += step) h += `<div class="tick" style="left:${X(s)}px">${Number.isInteger(s) ? s + 's' : ''}</div>`;
+  h += `</div></div>`;
+  C.scenes.forEach((sc, i) => {
+    const isF = focus === null || focus === i;
+    h += `<div class="tr scn"><div class="lab" data-scene="${i}">${isF ? '▾' : '▸'} ${sc.name}</div><div class="lane" style="width:${W}px"><div class="sbar" style="left:${X(sc.t0)}px;width:${X(sc.t1 - sc.t0)}px"></div></div></div>`;
+    if (!isF) return;
+    S.cues.filter((c) => c.scene === sc.id).forEach((c) => {
+      const tm = C.cueTimes[c.id], kind = c.kind === 'tap' ? 'tap' : c.kind === 'write' || c.kind === 'scribble' ? 'write' : '';
+      const ref = c.after ? C.cueTimes[c.after]?.end : c.with ? C.cueTimes[c.with]?.start : null;
+      const link = ref != null ? `<div class="link" style="left:${X(Math.min(ref, tm.start))}px;width:${Math.abs(X(tm.start - ref))}px"></div>` : '';
+      h += `<div class="tr cue ${c.id === selId ? 'sel' : ''}"><div class="lab" data-sel="${c.id}" title="${c.label}">${c.label}</div><div class="lane" style="width:${W}px">${link}<div class="cb ${kind} ${c.id === selId ? 'sel' : ''}" data-id="${c.id}" style="left:${X(tm.start)}px;width:${Math.max(8, X(tm.end - tm.start))}px" title="${c.label} · ${(tm.end - tm.start).toFixed(2)}s · ${curveName(c)}">${c.label}<span class="grip"></span></div></div></div>`;
+    });
+  });
+  h += '<div id="ph"></div><div id="snapline"></div>';
+  $('#inner').style.width = GUT + W + 'px'; $('#inner').innerHTML = h; placeHead();
+}
+function curveName(c) { return c.curve?.startsWith('role:') ? Score.resolveCurve(S, c.curve) : c.curve || 'Linear'; }
+// Zoom the timeline to one scene and list only its cues, so bars are big enough to grab.
+function focusScene(i) {
+  focus = i; const s = C.scenes[i];
+  zoom = clamp(($('#scroll').clientWidth - GUT - 60) / (s.t1 - s.t0 + 0.5), 20, 400); $('#zoom').value = zoom;
+  renderTimeline(); $('#scroll').scrollLeft = Math.max(0, X(s.t0) - 30); $('#scroll').scrollTop = 0;
+}
+function placeHead() { const p = $('#ph'); if (p) p.style.left = GUT + X(t) + 'px'; }
+function scrollTo(time) { const sc = $('#scroll'); sc.scrollLeft = Math.max(0, X(time) - 120); }
+
+$('#inner').addEventListener('pointerdown', (e) => {
+  const bar = e.target.closest('.cb');
+  if (bar) return dragCue(e, bar.dataset.id, e.target.classList.contains('grip'));
+  const lab = e.target.closest('[data-sel]'); if (lab) { select(lab.dataset.sel); return; }
+  const scn = e.target.closest('[data-scene]'); if (scn) { focusScene(+scn.dataset.scene); seek(C.scenes[+scn.dataset.scene].t0); return; }
+  if (e.target.closest('.ruler .lane') || e.target.classList.contains('lane')) scrub(e);
+});
+$('#inner').addEventListener('dblclick', (e) => {
+  const bar = e.target.closest('.cb'); if (!bar) return;
+  const tm = C.cueTimes[bar.dataset.id]; loopRange = { a: Math.max(0, tm.start - 0.5), b: tm.end + 0.6 };
+  $('#loop').classList.add('on'); seek(loopRange.a); play(true); toast('Looping this cue — click Loop to stop');
+});
+function scrub(e) {
+  const lane = $('.ruler .lane');
+  const mv = (ev) => { const r = lane.getBoundingClientRect(); seek(clamp((ev.clientX - r.left) / zoom, 0, C.duration)); };
+  play(false); mv(e);
+  const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
+  addEventListener('pointermove', mv); addEventListener('pointerup', up);
+}
+function dragCue(e, id, edge) {
+  e.preventDefault(); select(id, false); remember();
+  const c = cueById(id), x0 = e.clientX, gap0 = c.gap || 0, dur0 = c.dur, tempo = S.tempo;
+  const others = Object.entries(C.cueTimes).filter(([k]) => k !== id).flatMap(([, v]) => [v.start, v.end]);
+  const start0 = C.cueTimes[id].start, end0 = C.cueTimes[id].end;
+  const mv = (ev) => {
+    let dt = (ev.clientX - x0) / zoom;
+    const target = (edge ? end0 : start0) + dt;
+    // magnet: snap to other cues' edges within 6px, otherwise to whole frames
+    let snapped = null; for (const o of others) if (Math.abs(X(o) - X(target)) < 6) { snapped = o; break; }
+    dt = (snapped != null ? snapped : Math.round(target / FR) * FR) - (edge ? end0 : start0);
+    $('#snapline').style.display = snapped != null ? 'block' : 'none';
+    if (snapped != null) $('#snapline').style.left = GUT + X(snapped) + 'px';
+    if (edge) c.dur = r2(Math.max(FR, dur0 + dt * tempo));
+    else c.gap = r2(gap0 + dt * tempo);
+    recompile(); renderTimeline(); seek(edge ? C.cueTimes[id].end : C.cueTimes[id].start);
+    if (tab === 'cue') renderPane();
+  };
+  const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); $('#snapline') && ($('#snapline').style.display = 'none'); edited(); };
+  addEventListener('pointermove', mv); addEventListener('pointerup', up);
+}
+function select(id, render = true) {
+  selId = id; const ci = C.scenes.findIndex((s) => s.id === cueById(id).scene);
+  if (render && focus !== null && focus !== ci) focusScene(ci);
+  setTab('cue'); if (render) { renderTimeline(); seek(C.cueTimes[id].start); } }
+
+// ---------- playback
+function seek(time) { t = clamp(time, 0, C.duration); if (win().seek) win().seek(t); placeHead(); $('#time').textContent = `${t.toFixed(2)}s · f${Math.round(t * 30)}`; }
+function play(on) { playing = on; $('#play').textContent = on ? 'Pause' : 'Play'; $('#play').classList.toggle('on', on); }
+$('#play').onclick = () => { if (!playing && t >= C.duration - 0.01) seek(0); play(!playing); };
+$('#loop').onclick = (e) => { if (loopRange) { loopRange = null; e.target.classList.remove('on'); } else { const sc = C.scenes.findIndex((s) => t >= s.t0 && t < s.t1); const s = C.scenes[Math.max(0, sc)]; loopRange = { a: s.t0, b: s.t1, scene: Math.max(0, sc) }; e.target.classList.add('on'); } renderSide(); };
+$('#prev').onclick = () => { play(false); seek(t - FR); }; $('#next').onclick = () => { play(false); seek(t + FR); };
+$('#zoom').oninput = (e) => { zoom = +e.target.value; renderTimeline(); };
+$('#fit').onclick = () => { focus = null; zoom = Math.max(20, ($('#scroll').clientWidth - GUT - 40) / C.duration); $('#zoom').value = zoom; renderTimeline(); };
+let last = 0;
+function tick(ts) {
+  if (playing) {
+    t += Math.min(0.1, (ts - last) / 1000);
+    const a = loopRange ? loopRange.a : 0, b = loopRange ? loopRange.b : C.duration;
+    if (t >= b) { if (loopRange) t = a; else { t = b; play(false); } }
+    seek(t);
+    const sc = $('#scroll'), x = X(t); if (x > sc.scrollLeft + sc.clientWidth - GUT - 40 || x < sc.scrollLeft) sc.scrollLeft = Math.max(0, x - 80);
+  }
+  last = ts; requestAnimationFrame(tick);
+}
+
+// ---------- right pane
+$$('#tabs button').forEach((b) => (b.onclick = () => setTab(b.dataset.tab)));
+function setTab(name) { tab = name; $$('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name)); renderPane(); }
+function renderPane() { if (tab === 'cue') paneCue(); else if (tab === 'style') paneStyle(); else paneFeel(); }
+
+function curveSvg(c, w = 100, h = 34, pad = 5) {
+  const f = Score.curveFn(c); let d = '';
+  const lo = -0.25, hi = 1.25, Y = (y) => h - pad - ((y - lo) / (hi - lo)) * (h - pad * 2);
+  for (let i = 0; i <= 40; i++) { const x = i / 40; d += `${i ? 'L' : 'M'}${(pad + x * (w - pad * 2)).toFixed(1)} ${Y(f(x)).toFixed(1)}`; }
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><line x1="${pad}" x2="${w - pad}" y1="${Y(1)}" y2="${Y(1)}" stroke="#e6e6e2"/><path d="${d}" fill="none" stroke="#161616" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
+}
+
+function paneCue() {
+  const c = selId && cueById(selId);
+  if (!c) { $('#pane').innerHTML = `<div class="sec"><h3>Cue</h3><p class="hint">Click a cue on the timeline (or its name) to shape it. Cues are chained: moving one carries everything that starts after or with it.</p></div>`; return; }
+  const tm = C.cueTimes[c.id], mode = c.after ? 'after' : c.with ? 'with' : 'at', ref = c.after || c.with || '';
+  const opts = S.cues.filter((o) => o.id !== c.id).map((o) => `<option value="${o.id}" ${o.id === ref ? 'selected' : ''}>${o.label}</option>`).join('');
+  const role = c.curve?.startsWith('role:') ? c.curve.slice(5) : null;
+  $('#pane').innerHTML = `
+  <div class="sec"><h3>${c.label}<span>${tm.start.toFixed(2)}–${tm.end.toFixed(2)}s</span></h3>
+   <div class="field wide"><label>Starts</label><select id="cmode"><option value="after" ${mode === 'after' ? 'selected' : ''}>After another cue ends</option><option value="with" ${mode === 'with' ? 'selected' : ''}>With another cue</option><option value="at" ${mode === 'at' ? 'selected' : ''}>At a fixed time</option></select></div>
+   ${mode !== 'at' ? `<div class="field wide"><label>${mode === 'after' ? 'After' : 'With'}</label><select id="cref">${opts}</select></div>` : ''}
+   <div class="field"><label>${mode === 'at' ? 'At' : 'Offset'}</label><input id="cgap" type="range" min="${mode === 'at' ? 0 : -1}" max="${mode === 'at' ? 20 : 2}" step="0.01" value="${c.gap || 0}"><input id="cgapn" type="number" step="0.01" value="${r2(c.gap || 0)}"></div>
+   <div class="field"><label>Length</label><input id="cdur" type="range" min="0.05" max="2.5" step="0.01" value="${c.dur}"><input id="cdurn" type="number" step="0.01" value="${r2(c.dur)}"></div>
+   <p class="hint">Times are in seconds at 1× pace.</p>
+   <div class="row"><button id="cloop">Loop this cue</button><button id="cprev">Jump to start</button></div>
+  </div>
+  ${c.track === 'cam' ? `<div class="sec"><h3>Framing<span>where this shot ends up</span></h3>
+   <div class="field"><label>Zoom</label><input id="fz" type="range" min="0.9" max="3" step="0.01" value="${c.to[2]}"><input id="fzn" type="number" step="0.01" value="${c.to[2]}"></div>
+   <div class="field"><label>Look at</label><input id="fy" type="range" min="80" max="800" step="1" value="${c.to[1]}"><input id="fyn" type="number" step="1" value="${c.to[1]}"></div>
+   <p class="hint">“Look at” is the height on the phone screen to center (0 is the top, 874 the bottom). The next camera cue starts from here.</p></div>` : ''}
+  <div class="sec"><h3>Curve<span>${role ? 'from your style' : 'just this cue'}</span></h3>
+   <div class="curves">
+    ${Object.keys(ROLE_INFO).includes(role || '') ? '' : ''}
+    ${role || c.kind === 'tap' ? `<div class="cchip ${role ? 'on' : ''}" data-curve="role:${role || 'press'}">${curveSvg(S.curves[S.roles[role || 'press']])}Style: ${role || 'press'}<small>${S.roles[role || 'press']}</small></div>` : ''}
+    ${Object.keys(ROLE_INFO).filter((r) => r !== role).slice(0, 0).join('')}
+    ${Object.entries(S.curves).map(([n, cv]) => `<div class="cchip ${!role && (c.curve || 'Linear') === n ? 'on' : ''}" data-curve="${n}">${curveSvg(cv)}${n}</div>`).join('')}
+   </div>
+   <div class="field wide" style="margin-top:10px"><label>Use style</label><select id="crole"><option value="">— none —</option>${Object.keys(ROLE_INFO).map((r) => `<option value="${r}" ${role === r ? 'selected' : ''}>${r} · ${S.roles[r]}</option>`).join('')}</select></div>
+   <p class="hint">Following a style keeps every “${role || 'similar'}” motion consistent; edit the curve itself in Style.</p>
+  </div>`;
+  const set = (fn) => { remember(); fn(); edited(); };
+  $('#cmode').onchange = (e) => set(() => {
+    const m = e.target.value, start = C.cueTimes[c.id].start * S.tempo;
+    delete c.after; delete c.with;
+    if (m === 'at') c.gap = r2(start);
+    else { const other = S.cues[Math.max(0, S.cues.indexOf(c) - 1)]; c[m] = other.id; const base = m === 'after' ? C.cueTimes[other.id].end : C.cueTimes[other.id].start; c.gap = r2(start - base * S.tempo); }
+  });
+  if ($('#cref')) $('#cref').onchange = (e) => set(() => {
+    const start = C.cueTimes[c.id].start, o = e.target.value; c[mode] = o; recompile();
+    const base = mode === 'after' ? C.cueTimes[o].end : C.cueTimes[o].start; c.gap = r2((start - base) * S.tempo);
+  });
+  const live = (el, num, key) => {
+    el.onpointerdown = () => remember();
+    el.oninput = () => { c[key] = r2(+el.value); num.value = c[key]; recompile(); renderTimeline(); seek(C.cueTimes[c.id].start); };
+    el.onchange = () => edited();
+    num.onchange = () => set(() => (c[key] = r2(+num.value)));
+  };
+  live($('#cgap'), $('#cgapn'), 'gap'); live($('#cdur'), $('#cdurn'), 'dur');
+  if (c.track === 'cam') {
+    // keep the chain of shots continuous: the next camera cue starts where this one ends
+    const frame = (j, val) => {
+      c.to = c.to.map((x, i) => (i === j ? val : x));
+      const cams = S.cues.filter((o) => o.track === 'cam').sort((a, b) => C.cueTimes[a.id].start - C.cueTimes[b.id].start);
+      const next = cams[cams.indexOf(c) + 1]; if (next) next.from = [...c.to];
+      recompile(); seek(C.cueTimes[c.id].end);
+    };
+    [['#fz', '#fzn', 2], ['#fy', '#fyn', 1]].forEach(([sl, nm, j]) => {
+      $(sl).onpointerdown = () => remember();
+      $(sl).oninput = () => { $(nm).value = $(sl).value; frame(j, +$(sl).value); };
+      $(sl).onchange = () => edited('side');
+      $(nm).onchange = () => { remember(); frame(j, +$(nm).value); edited(); };
+    });
+  }
+  $('#cloop').onclick = () => { const tm2 = C.cueTimes[c.id]; loopRange = { a: Math.max(0, tm2.start - 0.5), b: tm2.end + 0.6 }; $('#loop').classList.add('on'); seek(loopRange.a); play(true); };
+  $('#cprev').onclick = () => { play(false); seek(C.cueTimes[c.id].start); };
+  $$('.cchip[data-curve]').forEach((b) => (b.onclick = () => set(() => (c.curve = b.dataset.curve))));
+  $('#crole').onchange = (e) => set(() => (c.curve = e.target.value ? 'role:' + e.target.value : Score.resolveCurve(S, c.curve)));
+}
+
+function paneStyle() {
+  if (!selCurve || !S.curves[selCurve]) selCurve = S.roles.land;
+  const cv = S.curves[selCurve], uses = Object.entries(S.roles).filter(([, n]) => n === selCurve).map(([r]) => r);
+  const cueUses = S.cues.filter((c) => c.curve === selCurve).length;
+  const saved = JSON.parse(localStorage.getItem('inkwell.styles') || '{}');
+  $('#pane').innerHTML = `
+  <div class="sec"><h3>Your motion style</h3>
+   ${Object.entries(ROLE_INFO).map(([r, info]) => `<div class="role"><div><b>${r[0].toUpperCase() + r.slice(1)}</b><small>${info}</small></div><select data-role="${r}">${Object.keys(S.curves).map((n) => `<option ${S.roles[r] === n ? 'selected' : ''}>${n}</option>`).join('')}</select>${curveSvg(S.curves[S.roles[r]], 36, 26, 3)}</div>`).join('')}
+  </div>
+  <div class="sec"><h3>Curves<span>${Object.keys(S.curves).length}</span></h3>
+   <div class="curves">${Object.entries(S.curves).map(([n, c]) => `<div class="cchip ${n === selCurve ? 'on' : ''}" data-pick="${n}">${curveSvg(c)}${n}</div>`).join('')}</div>
+   <div class="row"><button id="newc">New curve</button><button id="dupc">Duplicate</button><button id="renc">Rename</button><button id="delc">Delete</button></div>
+  </div>
+  <div class="sec"><h3>${selCurve}<span>${uses.length ? 'used for ' + uses.join(', ') : cueUses ? `used by ${cueUses} cue${cueUses > 1 ? 's' : ''}` : 'unused'}</span></h3>
+   <div class="seg">${['bezier', 'spring', 'linear'].map((k) => `<button data-type="${k}" class="${cv.type === k ? 'on' : ''}">${k === 'bezier' ? 'Curve' : k === 'spring' ? 'Spring' : 'Linear'}</button>`).join('')}</div>
+   <svg id="graph" viewBox="0 0 300 210"></svg>
+   ${cv.type === 'bezier' ? `<div class="field wide" style="grid-template-columns:repeat(4,1fr)">${cv.v.map((x, i) => `<input type="number" step="0.01" data-v="${i}" value="${r2(x)}">`).join('')}</div><p class="hint">Drag the two handles. Pull a handle above the box to overshoot.</p>`
+     : cv.type === 'spring' ? `<div class="field"><label>Bounce</label><input id="bounce" type="range" min="0" max="0.7" step="0.01" value="${cv.bounce}"><input id="bouncen" type="number" step="0.01" value="${cv.bounce}"></div><p class="hint">0 settles with no overshoot. The spring always finishes within the cue's length.</p>` : '<p class="hint">Constant speed. Good for a pen moving.</p>'}
+   <div id="demo"><i></i></div>
+   <div class="field"><label>Preview</label><input id="demod" type="range" min="0.15" max="1.5" step="0.01" value="${paneStyle.demo || 0.5}"><span id="demodo" style="color:#777;font-variant-numeric:tabular-nums">${(paneStyle.demo || 0.5).toFixed(2)}s</span></div>
+  </div>
+  <div class="sec"><h3>Style presets</h3>
+   <div class="presets">
+    ${Object.keys(BUILT_IN).map((n) => `<div class="preset"><div>${n}<br><span>built in</span></div><button data-builtin="${n}">Apply</button></div>`).join('')}
+    ${Object.keys(saved).map((n) => `<div class="preset"><div>${n}<br><span>yours</span></div><div style="display:flex;gap:4px"><button data-mine="${n}">Apply</button><button data-forget="${n}">✕</button></div></div>`).join('')}
+   </div>
+   <div class="row"><button id="savestyle">Save my style…</button><button id="copystyle">Copy style JSON</button><button id="pastestyle">Paste style…</button></div>
+   <p class="hint">A style is your curves, which curve each kind of motion uses, the pace, and the Feel settings.</p>
+  </div>`;
+  const set = (fn, all = true) => { remember(); fn(); edited(all ? 'all' : 'timeline'); };
+  $$('[data-role]').forEach((s) => (s.onchange = () => set(() => (S.roles[s.dataset.role] = s.value))));
+  $$('[data-pick]').forEach((b) => (b.onclick = () => { selCurve = b.dataset.pick; paneStyle(); }));
+  $$('[data-type]').forEach((b) => (b.onclick = () => set(() => {
+    const k = b.dataset.type; S.curves[selCurve] = k === 'bezier' ? { type: 'bezier', v: cv.v || [0.25, 0.1, 0.25, 1] } : k === 'spring' ? { type: 'spring', bounce: cv.bounce ?? 0.2 } : { type: 'linear' };
+  })));
+  const uniq = (base) => { let n = base, i = 2; while (S.curves[n]) n = `${base} ${i++}`; return n; };
+  $('#newc').onclick = () => set(() => { const n = uniq('My curve'); S.curves[n] = { type: 'bezier', v: [0.2, 0.8, 0.2, 1] }; selCurve = n; });
+  $('#dupc').onclick = () => set(() => { const n = uniq(selCurve + ' copy'); S.curves[n] = JSON.parse(JSON.stringify(cv)); selCurve = n; });
+  $('#renc').onclick = () => { const n = prompt('Rename curve', selCurve); if (!n || n === selCurve || S.curves[n]) return; set(() => {
+    S.curves[n] = S.curves[selCurve]; delete S.curves[selCurve];
+    Object.keys(S.roles).forEach((r) => S.roles[r] === selCurve && (S.roles[r] = n)); S.cues.forEach((c) => c.curve === selCurve && (c.curve = n)); selCurve = n; }); };
+  $('#delc').onclick = () => { if (uses.length || cueUses) return toast('Still in use — pick another curve for those first'); if (Object.keys(S.curves).length < 2) return; set(() => { delete S.curves[selCurve]; selCurve = null; }); };
+  $$('[data-v]').forEach((el) => (el.onchange = () => set(() => (cv.v[+el.dataset.v] = +el.value), false)));
+  if ($('#bounce')) { $('#bounce').onpointerdown = () => remember(); $('#bounce').oninput = (e) => { cv.bounce = +e.target.value; $('#bouncen').value = cv.bounce; drawGraph(); recompile(); }; $('#bounce').onchange = () => edited('timeline');
+    $('#bouncen').onchange = (e) => set(() => (cv.bounce = clamp(+e.target.value, 0, 0.9)), false); }
+  $('#demod').oninput = (e) => { paneStyle.demo = +e.target.value; $('#demodo').textContent = paneStyle.demo.toFixed(2) + 's'; };
+  $$('[data-builtin]').forEach((b) => (b.onclick = () => applyStyle(BUILT_IN[b.dataset.builtin], b.dataset.builtin)));
+  $$('[data-mine]').forEach((b) => (b.onclick = () => applyStyle(saved[b.dataset.mine], b.dataset.mine)));
+  $$('[data-forget]').forEach((b) => (b.onclick = () => { delete saved[b.dataset.forget]; localStorage.setItem('inkwell.styles', JSON.stringify(saved)); paneStyle(); }));
+  $('#savestyle').onclick = () => { const n = prompt('Name this style', 'My style'); if (!n) return; saved[n] = styleOf(); localStorage.setItem('inkwell.styles', JSON.stringify(saved)); paneStyle(); toast(`Saved style “${n}”`); };
+  $('#copystyle').onclick = () => { navigator.clipboard.writeText(JSON.stringify(styleOf(), null, 1)); toast('Style JSON copied'); };
+  $('#pastestyle').onclick = () => { const txt = prompt('Paste style JSON'); if (!txt) return; try { applyStyle(JSON.parse(txt), 'pasted style'); } catch { toast('That isn’t valid style JSON'); } };
+  drawGraph();
+}
+function styleOf() { return { tempo: S.tempo, curves: S.curves, roles: S.roles, params: S.params }; }
+function applyStyle(st, name) {
+  remember();
+  if (st.curves) S.curves = JSON.parse(JSON.stringify(st.curves));
+  if (st.roles) S.roles = { ...S.roles, ...st.roles };
+  Object.keys(S.roles).forEach((r) => { if (!S.curves[S.roles[r]]) S.roles[r] = Object.keys(S.curves)[0]; });
+  S.cues.forEach((c) => { if (c.curve && !c.curve.startsWith('role:') && !S.curves[c.curve]) c.curve = 'Linear'; });
+  if (!S.curves.Linear) S.curves.Linear = { type: 'linear' };
+  if (st.tempo) S.tempo = st.tempo; if (st.params) S.params = { ...S.params, ...st.params };
+  edited(); toast(`Applied ${name}`);
+}
+
+// curve graph with draggable handles (bezier) and a live demo
+const GX = (x) => 40 + x * 220, GY = (y) => 170 - y * 130;
+function drawGraph() {
+  const g = $('#graph'); if (!g) return; const cv = S.curves[selCurve], f = Score.curveFn(cv);
+  let d = ''; for (let i = 0; i <= 80; i++) { const x = i / 80; d += `${i ? 'L' : 'M'}${GX(x).toFixed(1)} ${GY(f(x)).toFixed(1)}`; }
+  let h = `<rect x="${GX(0)}" y="${GY(1)}" width="220" height="130" fill="#fafaf8" stroke="#ecece8"/>
+   <text x="${GX(0) - 6}" y="${GY(1) + 4}" text-anchor="end" font-size="10" fill="#aaa">1</text><text x="${GX(0) - 6}" y="${GY(0) + 4}" text-anchor="end" font-size="10" fill="#aaa">0</text>
+   <text x="${GX(1)}" y="${GY(0) + 16}" text-anchor="end" font-size="10" fill="#aaa">time →</text>`;
+  if (cv.type === 'bezier') { const v = cv.v;
+    h += `<line x1="${GX(0)}" y1="${GY(0)}" x2="${GX(v[0])}" y2="${GY(v[1])}" stroke="#bbb"/><line x1="${GX(1)}" y1="${GY(1)}" x2="${GX(v[2])}" y2="${GY(v[3])}" stroke="#bbb"/>`; }
+  h += `<path d="${d}" fill="none" stroke="#161616" stroke-width="2.4"/>`;
+  if (cv.type === 'bezier') { const v = cv.v; h += `<circle data-h="0" cx="${GX(v[0])}" cy="${GY(v[1])}" r="8" fill="#161616" style="cursor:grab"/><circle data-h="1" cx="${GX(v[2])}" cy="${GY(v[3])}" r="8" fill="#5b48d6" style="cursor:grab"/>`; }
+  h += `<circle id="gdot" r="4.5" fill="#5b48d6"/>`;
+  g.innerHTML = h;
+  g.onpointerdown = (e) => {
+    const hd = e.target.dataset.h; if (hd === undefined) return; remember(); g.setPointerCapture(e.pointerId);
+    const mv = (ev) => { const r = g.getBoundingClientRect(), k = 300 / r.width;
+      cv.v[hd * 2] = r2(clamp(((ev.clientX - r.left) * k - 40) / 220, 0, 1)); cv.v[hd * 2 + 1] = r2(clamp((170 - (ev.clientY - r.top) * k) / 130, -0.8, 2));
+      drawGraph(); recompile(); $$('[data-v]').forEach((el) => (el.value = cv.v[+el.dataset.v])); };
+    const up = () => { g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); edited('timeline'); renderPane(); };
+    g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up);
+  };
+}
+function animateDemo(ts) {
+  const box = $('#demo i'), dot = $('#gdot');
+  if (box && selCurve && S.curves[selCurve]) {
+    const dur = paneStyle.demo || 0.5, cycle = dur + 0.6, p = clamp(((ts / 1000) % cycle) / dur), y = Score.curveFn(S.curves[selCurve])(p);
+    const w = $('#demo').clientWidth - 52; box.style.transform = `translateX(${y * w}px)`;
+    if (dot) { dot.setAttribute('cx', GX(p)); dot.setAttribute('cy', GY(y)); }
+  }
+  requestAnimationFrame(animateDemo);
+}
+
+function paneFeel() {
+  $('#pane').innerHTML = `<div class="sec"><h3>Feel</h3>${Object.entries(FEEL).map(([k, [label, mn, mx, st]]) => `<div class="field"><label>${label}</label><input type="range" data-p="${k}" min="${mn}" max="${mx}" step="${st}" value="${S.params[k]}"><input type="number" data-pn="${k}" step="${st}" value="${S.params[k]}"></div>`).join('')}
+  <p class="hint">These shape how things look while they move. Timing and curves live on each cue and in Style.</p></div>`;
+  $$('[data-p]').forEach((el) => { el.onpointerdown = () => remember(); el.oninput = () => { S.params[el.dataset.p] = +el.value; $(`[data-pn="${el.dataset.p}"]`).value = el.value; recompile(); }; el.onchange = () => edited('side'); });
+  $$('[data-pn]').forEach((el) => (el.onchange = () => { remember(); S.params[el.dataset.pn] = +el.value; edited(); }));
+}
+
+// ---------- keys & layout
+addEventListener('keydown', (e) => {
+  if (e.target.matches('input,select,textarea')) return;
+  const mod = e.metaKey || e.ctrlKey;
+  if (mod && e.key === 's') { e.preventDefault(); save(); }
+  else if (mod && e.key === 'z') { e.preventDefault(); (e.shiftKey ? $('#redo') : $('#undo')).click(); }
+  else if (e.key === ' ') { e.preventDefault(); $('#play').click(); }
+  else if (e.key === 'ArrowLeft') { play(false); seek(t - (e.shiftKey ? 10 * FR : FR)); }
+  else if (e.key === 'ArrowRight') { play(false); seek(t + (e.shiftKey ? 10 * FR : FR)); }
+  else if (e.key === 'l') $('#loop').click();
+});
+function fitStage() { const w = $('#stagewrap'), s = Math.min(w.clientWidth, w.clientHeight) / 1080 * 0.94, sc = $('#scaler');
+  sc.style.transform = `scale(${s})`; sc.style.left = (w.clientWidth - 1080 * s) / 2 + 'px'; sc.style.top = (w.clientHeight - 1080 * s) / 2 + 'px'; }
+addEventListener('resize', () => { fitStage(); });
+// drag the timeline's top edge to give it more (or less) room; remembered between visits
+const setTlHeight = (h) => { $('#app').style.gridTemplateRows = `1fr ${clamp(h, 180, innerHeight - 260)}px`; fitStage(); };
+setTlHeight(+localStorage.getItem('inkwell.tlh') || 340);
+$('#resize').onpointerdown = (e) => {
+  e.preventDefault(); const y0 = e.clientY, h0 = $('#tl').offsetHeight;
+  const mv = (ev) => { setTlHeight(h0 - (ev.clientY - y0)); localStorage.setItem('inkwell.tlh', h0 - (ev.clientY - y0)); };
+  const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
+  addEventListener('pointermove', mv); addEventListener('pointerup', up);
+};
+// a picker for which video to edit
+$('#side .sub').insertAdjacentHTML('afterend', `<select id="clip" style="margin:0 8px 6px;width:calc(100% - 16px);background:#1f1f1f;color:#eee;border-color:#333">${CLIPS.map(([f, n]) => `<option value="${f}" ${f === FILE ? 'selected' : ''}>${n}</option>`).join('')}</select>`);
+$('#clip').onchange = (e) => { if (JSON.stringify(S) !== saved && !confirm('Leave without saving?')) { e.target.value = FILE; return; } location.search = '?score=' + e.target.value; };
+pv.src = '/reel/index.html?score=' + encodeURIComponent(FILE);
+pv.addEventListener('load', async () => {
+  await win().ready;
+  S = await (await fetch('/reel/' + FILE + '?' + Date.now())).json(); saved = JSON.stringify(S);
+  recompile(); fitStage(); renderSide(); focusScene(0); renderPane(); seek(0);
+  requestAnimationFrame(tick); requestAnimationFrame(animateDemo);
+});
+</script>
+</body>
+</html>

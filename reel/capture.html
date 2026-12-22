@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Inkwell · your handwriting</title>
+<style>
+@font-face{font-family:'Newsreader';src:url('../Inkwell/Resources/Fonts/Newsreader-Roman.ttf');font-weight:200 800}
+@font-face{font-family:'Newsreader';src:url('../Inkwell/Resources/Fonts/Newsreader-Italic.ttf');font-weight:200 800;font-style:italic}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;background:#ebebeb;color:#111;font:15px/1.4 -apple-system,system-ui,sans-serif;overscroll-behavior:none}
+main{max-width:1100px;margin:0 auto;padding:22px 20px 30px}
+h1{font:500 30px 'Newsreader',Georgia,serif;margin:0 0 4px}
+.sub{color:#666;margin:0 0 18px}
+.sentence{display:flex;gap:8px;margin-bottom:14px}
+.sentence input{flex:1;font:20px 'Newsreader',Georgia,serif;padding:10px 14px;border:1px solid #ccc;border-radius:14px;background:#fff;-webkit-user-select:text;user-select:text}
+button{font:inherit;border:1px solid #c9c9c4;background:#fff;border-radius:12px;padding:10px 16px;cursor:pointer;color:#111;transition:transform .12s cubic-bezier(.23,1,.32,1)}
+button:active{transform:scale(.97)}button.pri{background:#111;color:#fff;border-color:#111}
+#chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip{font:18px 'Newsreader',Georgia,serif;padding:6px 12px 6px 10px;border-radius:12px;background:#f7f7f7;border:1px solid transparent;cursor:pointer;display:flex;gap:6px;align-items:center}
+.chip.done:before{content:'✓';font:13px -apple-system,system-ui;color:#2f7a3b}
+.chip.on{border-color:#111;background:#fff}
+#paper{position:relative;background:#fff;border-radius:26px;box-shadow:0 2px 14px rgba(0,0,0,.06);overflow:hidden;touch-action:none}
+#target{position:absolute;left:24px;top:16px;font:italic 20px 'Newsreader',Georgia,serif;color:#888;pointer-events:none}
+canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
+.bar{display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap}
+.bar .sp{flex:1}
+#status{color:#666}
+.help{margin-top:22px;color:#666;font-size:13.5px;line-height:1.55}
+.help b{color:#333}
+</style>
+</head>
+<body>
+<main>
+ <h1>Write it in your hand</h1>
+ <p class="sub">One word at a time, at a natural size, sitting on the line. Each one is saved as strokes, in the order and at the speed you wrote them, so the reel can draw it back the way you did.</p>
+ <div class="sentence"><input id="sentence" placeholder="The sentence for the reel"><button id="use">Use</button></div>
+ <div class="sentence"><input id="extra" placeholder="Extra phrases, comma separated (e.g. the rewrite)"></div>
+ <div id="chips"></div>
+ <div id="paper"><div id="target"></div><canvas id="cv"></canvas></div>
+ <div class="bar">
+  <button id="undo">Undo stroke</button><button id="clear">Clear</button>
+  <span class="sp"></span><span id="status"></span>
+  <button id="prev">Back</button><button id="save" class="pri">Save &amp; next</button>
+ </div>
+ <div class="help">
+  <b>Best:</b> open this page on your iPad in Safari and write with Apple Pencil (the address is printed by <code>node serve.mjs --lan</code>; both devices on the same Wi-Fi). Palm resting is fine: once the Pencil is seen, fingers are ignored.<br>
+  <b>Or:</b> use Sidecar to put this window on your iPad and write with the Pencil there, or write with your Mac trackpad (press and drag).<br>
+  Keys: Return saves, ⌘Z undoes a stroke, Escape clears.
+ </div>
+</main>
+<script src="./score.js"></script>
+<script>
+// Logical writing space: 1000 x 300 units, baseline at y = 200. Saved SVGs keep the same
+// vertical window (y 40–260) so every word shares one scale and one baseline.
+const W = 1000, H = 300, BASE = 200, Y0 = 40, Y1 = 260;
+const $ = (s) => document.querySelector(s);
+const cv = $('#cv'), ctx = cv.getContext('2d');
+let items = [], idx = 0, strokes = [], cur = null, sawPen = false, done = new Set(), t0 = 0;
+
+function size() {
+  const w = $('#paper').clientWidth, h = w * (H / W), dpr = devicePixelRatio || 1;
+  cv.style.height = h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  draw();
+}
+const toLogical = (e) => { const r = cv.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H]; };
+
+function draw() {
+  const k = cv.width / W; ctx.setTransform(k, 0, 0, k, 0, 0); ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = '#e3e3df'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(30, BASE); ctx.lineTo(W - 30, BASE); ctx.stroke();
+  ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.moveTo(30, BASE - 62); ctx.lineTo(W - 30, BASE - 62); ctx.stroke(); ctx.setLineDash([]);
+  ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = '#000';
+  [...strokes, cur].filter(Boolean).forEach((s) => {
+    for (let i = 1; i < s.length; i++) {
+      const p = s[i - 1], q = s[i]; ctx.lineWidth = 3 + 4 * ((p[3] + q[3]) / 2);
+      ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
+    }
+    if (s.length === 1) { ctx.beginPath(); ctx.arc(s[0][0], s[0][1], 3, 0, 7); ctx.fillStyle = '#000'; ctx.fill(); }
+  });
+}
+
+cv.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'pen') sawPen = true;
+  if (sawPen && e.pointerType === 'touch') return; // palm / finger while using the Pencil
+  e.preventDefault(); cv.setPointerCapture(e.pointerId);
+  if (!strokes.length) t0 = performance.now();
+  const [x, y] = toLogical(e); cur = [[x, y, performance.now() - t0, e.pointerType === 'mouse' ? 0.5 : e.pressure || 0.5]];
+  draw();
+});
+cv.addEventListener('pointermove', (e) => {
+  if (!cur || (sawPen && e.pointerType === 'touch')) return;
+  for (const ev of e.getCoalescedEvents ? e.getCoalescedEvents() : [e]) {
+    const [x, y] = toLogical(ev), last = cur[cur.length - 1];
+    if (Math.hypot(x - last[0], y - last[1]) < 0.8) continue;
+    cur.push([x, y, performance.now() - t0, ev.pointerType === 'mouse' ? 0.5 : ev.pressure || 0.5]);
+  }
+  draw();
+});
+const end = () => { if (cur) { strokes.push(cur); cur = null; draw(); } };
+cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+
+// Smooth each stroke with quadratic curves through the midpoints.
+function pathOf(s) {
+  const f = (n) => Math.round(n * 10) / 10;
+  if (s.length === 1) return `M${f(s[0][0])} ${f(s[0][1])} l0.1 0`;
+  let d = `M${f(s[0][0])} ${f(s[0][1])}`;
+  for (let i = 1; i < s.length - 1; i++) { const mx = (s[i][0] + s[i + 1][0]) / 2, my = (s[i][1] + s[i + 1][1]) / 2; d += ` Q${f(s[i][0])} ${f(s[i][1])} ${f(mx)} ${f(my)}`; }
+  const l = s[s.length - 1]; return d + ` L${f(l[0])} ${f(l[1])}`;
+}
+
+async function save() {
+  if (!strokes.length) return next();
+  const xs = strokes.flat().map((p) => p[0]), pad = 12;
+  const x0 = Math.max(0, Math.min(...xs) - pad), x1 = Math.min(W, Math.max(...xs) + pad);
+  const text = items[idx];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0.toFixed(1)} ${Y0} ${(x1 - x0).toFixed(1)} ${Y1 - Y0}">\n${strokes.map((s) => `<path d="${pathOf(s)}"/>`).join('\n')}\n</svg>\n`;
+  const r = await fetch('/reel/api/ink', { method: 'POST', body: JSON.stringify({ text, svg, strokes, space: { W, H, BASE } }) });
+  if (!r.ok) { $('#status').textContent = 'Could not save: ' + (await r.text()); return; }
+  done.add(Score.inkSlug(text)); $('#status').textContent = `Saved “${text}”`; next();
+}
+function show(i) {
+  idx = Math.max(0, Math.min(items.length - 1, i)); strokes = []; cur = null; draw();
+  $('#target').textContent = items.length ? `Write: ${items[idx]}` : 'Type a sentence above';
+  renderChips();
+}
+function next() { if (idx < items.length - 1) show(idx + 1); else { strokes = []; draw(); renderChips(); $('#status').textContent = 'All written — thank you!'; } }
+function renderChips() {
+  $('#chips').innerHTML = items.map((w, i) => `<span class="chip ${done.has(Score.inkSlug(w)) ? 'done' : ''} ${i === idx ? 'on' : ''}" data-i="${i}">${w}</span>`).join('');
+  document.querySelectorAll('.chip').forEach((c) => (c.onclick = () => show(+c.dataset.i)));
+}
+function setItems() {
+  const words = $('#sentence').value.trim().split(/\s+/).filter(Boolean);
+  const extra = $('#extra').value.split(',').map((s) => s.trim()).filter(Boolean);
+  items = [...new Set([...words, ...extra])];
+  localStorage.setItem('inkwell.capture', JSON.stringify({ sentence: $('#sentence').value, extra: $('#extra').value }));
+  show(items.findIndex((w) => !done.has(Score.inkSlug(w))) >= 0 ? items.findIndex((w) => !done.has(Score.inkSlug(w))) : 0);
+}
+
+$('#use').onclick = setItems;
+$('#sentence').onkeydown = (e) => { if (e.key === 'Enter') setItems(); };
+$('#undo').onclick = () => { strokes.pop(); draw(); };
+$('#clear').onclick = () => { strokes = []; draw(); };
+$('#save').onclick = save;
+$('#prev').onclick = () => show(idx - 1);
+addEventListener('keydown', (e) => {
+  if (e.target.matches('input')) return;
+  if (e.key === 'Enter') { e.preventDefault(); save(); }
+  else if ((e.metaKey || e.ctrlKey) && e.key === 'z') { e.preventDefault(); strokes.pop(); draw(); }
+  else if (e.key === 'Escape') { strokes = []; draw(); }
+});
+addEventListener('resize', size);
+
+(async () => {
+  try { (await (await fetch('/reel/api/ink')).json()).forEach((s) => done.add(s)); } catch {}
+  const savedSetup = JSON.parse(localStorage.getItem('inkwell.capture') || 'null');
+  if (savedSetup) { $('#sentence').value = savedSetup.sentence; $('#extra').value = savedSetup.extra; }
+  else {
+    try { const s = await (await fetch('/reel/score.json')).json();
+      $('#sentence').value = s.ink.filter((w) => w.id !== 'ink7').map((w) => w.text).join(' ');
+      $('#extra').value = s.ink.filter((w) => w.id === 'ink7').map((w) => w.text).join(', ');
+    } catch {}
+  }
+  size(); setItems();
+})();
+</script>
+</body>
+</html>

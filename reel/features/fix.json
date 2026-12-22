@@ -1,0 +1,703 @@
+{
+ "fps": 30,
+ "size": 1080,
+ "tempo": 0.92,
+ "tail": 1.3,
+ "mode": "fix",
+ "scenes": [
+  {
+   "id": "fix",
+   "name": "Tap a misread word"
+  }
+ ],
+ "curves": {
+  "Ease out": {
+   "type": "bezier",
+   "v": [
+    0.22,
+    0.7,
+    0.3,
+    1
+   ]
+  },
+  "Glide": {
+   "type": "bezier",
+   "v": [
+    0.55,
+    0,
+    0.3,
+    1
+   ]
+  },
+  "Drawer": {
+   "type": "bezier",
+   "v": [
+    0.3,
+    0.7,
+    0.12,
+    1
+   ]
+  },
+  "Settle": {
+   "type": "spring",
+   "bounce": 0.04
+  },
+  "Soft pop": {
+   "type": "spring",
+   "bounce": 0.12
+  },
+  "Pen": {
+   "type": "bezier",
+   "v": [
+    0.35,
+    0.05,
+    0.65,
+    0.95
+   ]
+  },
+  "Lift away": {
+   "type": "bezier",
+   "v": [
+    0.4,
+    0,
+    0.55,
+    0.85
+   ]
+  },
+  "Dolly": {
+   "type": "bezier",
+   "v": [
+    0.55,
+    0,
+    0.1,
+    1
+   ]
+  },
+  "Linear": {
+   "type": "linear"
+  }
+ },
+ "roles": {
+  "enter": "Ease out",
+  "exit": "Ease out",
+  "move": "Glide",
+  "panel": "Drawer",
+  "land": "Settle",
+  "lift": "Settle",
+  "press": "Ease out",
+  "write": "Pen",
+  "tape": "Soft pop",
+  "peel": "Lift away",
+  "camera": "Dolly"
+ },
+ "params": {
+  "cameraZoom": 1,
+  "liftScale": 1.05,
+  "liftRise": 2,
+  "liftShadow": 0.22,
+  "dimOpacity": 0.35,
+  "landMorph": 0.5,
+  "landArc": 0.25,
+  "floatBlur": 2,
+  "rowStagger": 0.16,
+  "tapeOpacity": 0.74,
+  "fingerSize": 44,
+  "inkWeight": 6.7
+ },
+ "cues": [
+  {
+   "gap": 0,
+   "id": "set-push",
+   "scene": "fix",
+   "label": "Note already open",
+   "track": "push",
+   "from": 1,
+   "to": 1,
+   "dur": 0.001,
+   "curve": "Linear"
+  },
+  {
+   "gap": 0,
+   "id": "set-prompt",
+   "scene": "fix",
+   "label": "Prompt already gone",
+   "track": "prompt",
+   "from": 0,
+   "to": 0,
+   "dur": 0.001,
+   "curve": "Linear"
+  },
+  {
+   "gap": 0,
+   "id": "set-panel",
+   "scene": "fix",
+   "label": "Panel tucked away",
+   "track": "panel",
+   "from": 0,
+   "to": 0,
+   "dur": 0.001,
+   "curve": "Linear"
+  },
+  {
+   "gap": 0,
+   "id": "set-land.w0",
+   "scene": "fix",
+   "label": "“It” on the page",
+   "track": "land.w0",
+   "from": 1,
+   "to": 1,
+   "dur": 0.001,
+   "curve": "Linear"
+  },
+  {
+   "gap": 0,
+   "id": "set-land.w1",
+   "scene": "fix",
+   "label": "“is” on the page",
+   "track": "land.w1",
+   "from": 1,
+   "to": 1,
+   "dur": 0.001,
+   "curve": "Linear"
+  },
+  {
+   "gap": 0,
+   "id": "set-land.w2",
+   "scene": "fix",
+   "label": "“a” on the page",
+   "track": "land.w2",
+   "from": 1,
+   "to": 1,
+   "dur": 0.001,
+   "curve": "Linear"
+  },
+  {
+   "gap": 0,
+   "id": "set-land.w3",
+   "scene": "fix",
+   "label": "“lonely” on the page",
+   "track": "land.w3",
+   "from": 1,
+   "to": 1,
+   "dur": 0.001,
+   "curve": "Linear"
+  },
+  {
+   "gap": 0,
+   "id": "set-land.w4",
+   "scene": "fix",
+   "label": "“language,” on the page",
+   "track": "land.w4",
+   "from": 1,
+   "to": 1,
+   "dur": 0.001,
+   "curve": "Linear"
+  },
+  {
+   "gap": 0,
+   "id": "set-land.w5",
+   "scene": "fix",
+   "label": "“but” on the page",
+   "track": "land.w5",
+   "from": 1,
+   "to": 1,
+   "dur": 0.001,
+   "curve": "Linear"
+  },
+  {
+   "gap": 0,
+   "id": "set-land.w6",
+   "scene": "fix",
+   "label": "“it” on the page",
+   "track": "land.w6",
+   "from": 1,
+   "to": 1,
+   "dur": 0.001,
+   "curve": "Linear"
+  },
+  {
+   "gap": 0,
+   "id": "set-land.w7",
+   "scene": "fix",
+   "label": "“takes” on the page",
+   "track": "land.w7",
+   "from": 1,
+   "to": 1,
+   "dur": 0.001,
+   "curve": "Linear"
+  },
+  {
+   "gap": 0,
+   "id": "set-land.w8",
+   "scene": "fix",
+   "label": "“a” on the page",
+   "track": "land.w8",
+   "from": 1,
+   "to": 1,
+   "dur": 0.001,
+   "curve": "Linear"
+  },
+  {
+   "gap": 0,
+   "id": "set-land.w9",
+   "scene": "fix",
+   "label": "“very” on the page",
+   "track": "land.w9",
+   "from": 1,
+   "to": 1,
+   "dur": 0.001,
+   "curve": "Linear"
+  },
+  {
+   "gap": 0,
+   "id": "set-land.w10",
+   "scene": "fix",
+   "label": "“long” on the page",
+   "track": "land.w10",
+   "from": 1,
+   "to": 1,
+   "dur": 0.001,
+   "curve": "Linear"
+  },
+  {
+   "gap": 0,
+   "id": "set-land.w11",
+   "scene": "fix",
+   "label": "“time” on the page",
+   "track": "land.w11",
+   "from": 1,
+   "to": 1,
+   "dur": 0.001,
+   "curve": "Linear"
+  },
+  {
+   "gap": 0,
+   "id": "set-land.w12",
+   "scene": "fix",
+   "label": "“to” on the page",
+   "track": "land.w12",
+   "from": 1,
+   "to": 1,
+   "dur": 0.001,
+   "curve": "Linear"
+  },
+  {
+   "gap": 0,
+   "id": "set-land.w13",
+   "scene": "fix",
+   "label": "“say” on the page",
+   "track": "land.w13",
+   "from": 1,
+   "to": 1,
+   "dur": 0.001,
+   "curve": "Linear"
+  },
+  {
+   "gap": 0,
+   "id": "set-land.w14",
+   "scene": "fix",
+   "label": "“anything” on the page",
+   "track": "land.w14",
+   "from": 1,
+   "to": 1,
+   "dur": 0.001,
+   "curve": "Linear"
+  },
+  {
+   "gap": 0,
+   "id": "set-land.w15",
+   "scene": "fix",
+   "label": "“in” on the page",
+   "track": "land.w15",
+   "from": 1,
+   "to": 1,
+   "dur": 0.001,
+   "curve": "Linear"
+  },
+  {
+   "gap": 0,
+   "id": "set-land.w16",
+   "scene": "fix",
+   "label": "“it” on the page",
+   "track": "land.w16",
+   "from": 1,
+   "to": 1,
+   "dur": 0.001,
+   "curve": "Linear"
+  },
+  {
+   "gap": 0,
+   "id": "set-cam",
+   "scene": "fix",
+   "label": "Camera framing",
+   "track": "cam",
+   "from": [
+    201,
+    250,
+    2.05
+   ],
+   "to": [
+    201,
+    250,
+    2.05
+   ],
+   "dur": 0.001,
+   "curve": "Linear"
+  },
+  {
+   "gap": 0.7,
+   "id": "tapSo",
+   "scene": "fix",
+   "label": "Tap “lonely”",
+   "kind": "tap",
+   "target": "w3.c",
+   "dur": 0.18,
+   "curve": "role:press"
+  },
+  {
+   "gap": 0.08,
+   "id": "liftUp",
+   "scene": "fix",
+   "label": "Word lifts",
+   "track": "lift",
+   "from": 0,
+   "to": 1,
+   "dur": 0.6,
+   "curve": "role:lift",
+   "with": "tapSo"
+  },
+  {
+   "gap": 0.08,
+   "id": "dimIn",
+   "scene": "fix",
+   "label": "Other words step back",
+   "track": "dim",
+   "from": 0,
+   "to": 1,
+   "dur": 0.3,
+   "curve": "role:enter",
+   "with": "tapSo"
+  },
+  {
+   "gap": 0.1,
+   "id": "menuIn",
+   "scene": "fix",
+   "label": "Menu opens",
+   "track": "menu",
+   "from": 0,
+   "to": 1,
+   "dur": 0.26,
+   "curve": "role:enter",
+   "with": "tapSo"
+  },
+  {
+   "gap": 0.05,
+   "id": "rowsIn",
+   "scene": "fix",
+   "label": "Choices rise in",
+   "track": "rows",
+   "from": 0,
+   "to": 1,
+   "dur": 0.42,
+   "curve": "Linear",
+   "with": "menuIn"
+  },
+  {
+   "gap": 0.75,
+   "id": "tapGo",
+   "scene": "fix",
+   "label": "Tap “lovely”",
+   "kind": "tap",
+   "target": "menu.row0",
+   "dur": 0.18,
+   "curve": "role:press",
+   "after": "menuIn"
+  },
+  {
+   "gap": 0.03,
+   "id": "rowPress",
+   "scene": "fix",
+   "label": "Row highlights",
+   "track": "pick",
+   "from": 0,
+   "to": 1,
+   "dur": 0.1,
+   "curve": "role:press",
+   "with": "tapGo"
+  },
+  {
+   "gap": 0,
+   "id": "menuOut",
+   "scene": "fix",
+   "label": "Menu closes",
+   "track": "menu",
+   "from": 1,
+   "to": 0,
+   "dur": 0.2,
+   "curve": "role:exit",
+   "after": "tapGo"
+  },
+  {
+   "gap": 0,
+   "id": "dimOut",
+   "scene": "fix",
+   "label": "Words come back",
+   "track": "dim",
+   "from": 1,
+   "to": 0,
+   "dur": 0.3,
+   "curve": "role:exit",
+   "with": "menuOut"
+  },
+  {
+   "gap": 0.04,
+   "id": "swapGo",
+   "scene": "fix",
+   "label": "“lonely” becomes “lovely”",
+   "track": "swap",
+   "from": 0,
+   "to": 1,
+   "dur": 0.4,
+   "curve": "role:enter",
+   "with": "menuOut"
+  },
+  {
+   "gap": 0.15,
+   "id": "liftDown",
+   "scene": "fix",
+   "label": "Word settles",
+   "track": "lift",
+   "from": 1,
+   "to": 0,
+   "dur": 0.55,
+   "curve": "role:lift",
+   "with": "swapGo"
+  }
+ ],
+ "demo": {
+  "misread": "w3",
+  "choices": [
+   "lovely",
+   "lively",
+   "lowly"
+  ],
+  "scribble": "w9",
+  "rewrite": "w9",
+  "added": [],
+  "rewriteInk": "ink17"
+ },
+ "words": [
+  {
+   "id": "w0",
+   "text": "It"
+  },
+  {
+   "id": "w1",
+   "text": "is"
+  },
+  {
+   "id": "w2",
+   "text": "a"
+  },
+  {
+   "id": "w3",
+   "text": "lonely",
+   "corrected": "lovely",
+   "dotted": true
+  },
+  {
+   "id": "w4",
+   "text": "language,"
+  },
+  {
+   "id": "w5",
+   "text": "but"
+  },
+  {
+   "id": "w6",
+   "text": "it"
+  },
+  {
+   "id": "w7",
+   "text": "takes"
+  },
+  {
+   "id": "w8",
+   "text": "a"
+  },
+  {
+   "id": "w9",
+   "text": "very"
+  },
+  {
+   "id": "w10",
+   "text": "long"
+  },
+  {
+   "id": "w11",
+   "text": "time"
+  },
+  {
+   "id": "w12",
+   "text": "to"
+  },
+  {
+   "id": "w13",
+   "text": "say"
+  },
+  {
+   "id": "w14",
+   "text": "anything"
+  },
+  {
+   "id": "w15",
+   "text": "in"
+  },
+  {
+   "id": "w16",
+   "text": "it"
+  }
+ ],
+ "layouts": {
+  "A": [
+   "w0",
+   "w1",
+   "w2",
+   "w3",
+   "w4",
+   "w5",
+   "w6",
+   "w7",
+   "w8",
+   "w9",
+   "w10",
+   "w11",
+   "w12",
+   "w13",
+   "w14",
+   "w15",
+   "w16"
+  ],
+  "B": [
+   "w0",
+   "w1",
+   "w2",
+   "w3",
+   "w4",
+   "w5",
+   "w6",
+   "w7",
+   "w8",
+   "w9",
+   "w10",
+   "w11",
+   "w12",
+   "w13",
+   "w14",
+   "w15",
+   "w16"
+  ],
+  "C": [
+   "w0",
+   "w1",
+   "w2",
+   "w3",
+   "w4",
+   "w5",
+   "w6",
+   "w7",
+   "w8",
+   "w9",
+   "w10",
+   "w11",
+   "w12",
+   "w13",
+   "w14",
+   "w15",
+   "w16"
+  ]
+ },
+ "ink": [
+  {
+   "id": "ink0",
+   "text": "It"
+  },
+  {
+   "id": "ink1",
+   "text": "is"
+  },
+  {
+   "id": "ink2",
+   "text": "a"
+  },
+  {
+   "id": "ink3",
+   "text": "lovely"
+  },
+  {
+   "id": "ink4",
+   "text": "language,"
+  },
+  {
+   "id": "ink5",
+   "text": "but"
+  },
+  {
+   "id": "ink6",
+   "text": "it"
+  },
+  {
+   "id": "ink7",
+   "text": "takes"
+  },
+  {
+   "id": "ink8",
+   "text": "a"
+  },
+  {
+   "id": "ink9",
+   "text": "very"
+  },
+  {
+   "id": "ink10",
+   "text": "long"
+  },
+  {
+   "id": "ink11",
+   "text": "time"
+  },
+  {
+   "id": "ink12",
+   "text": "to"
+  },
+  {
+   "id": "ink13",
+   "text": "say"
+  },
+  {
+   "id": "ink14",
+   "text": "anything"
+  },
+  {
+   "id": "ink15",
+   "text": "in"
+  },
+  {
+   "id": "ink16",
+   "text": "it"
+  }
+ ],
+ "scribble": {
+  "target": "w9.c",
+  "points": [
+   [
+    -40,
+    7
+   ],
+   [
+    40,
+    -7
+   ]
+  ]
+ }
+}

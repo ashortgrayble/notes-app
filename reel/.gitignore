@@ -1,0 +1,4 @@
+*.png
+stills/
+node_modules/
+.venv/

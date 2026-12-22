@@ -1,0 +1,27 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Recognizer test</title>
+<pre id="log">loading…</pre><div id="imgs"></div>
+<script type="module">
+if (location.search.includes('cpu')) Object.defineProperty(navigator, 'gpu', { value: undefined });
+const R = await import('./recognizer.js');
+const words = ['_Uit', 'is', 'very', 'lovely', 'long', 'takes', 'time', 'say', 'anything', 'in', 'to', 'but', 'a', 'it'];
+const log = (s) => (document.querySelector('#log').textContent += '\n' + s);
+window.R = R;
+window.strokesOf = async (n) => [...(await (await fetch('../reel/ink/' + n + '.svg')).text()).matchAll(/ d="([^"]+)"/g)]
+  .map((m) => [...m[1].matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((q) => ({ x: +q[1], y: +q[2] })));
+window.score = async (views, show) => {
+  let ok = 0; const out = [];
+  for (const w of words) {
+    const s = await strokesOf(w), t = performance.now();
+    const r = await R.recognize(s, { views, first: w === '_Uit' });
+    const want = w.replace('_Ui', 'I'); if (r.text === want) ok++;
+    out.push(`${want} -> ${r.text}  [${r.alternatives}]  ${Math.round(performance.now() - t)}ms`);
+    if (show) { const c = R.renderInk(s, views[0]); c.style.cssText = 'height:50px;margin:3px;border:1px solid #ccc'; document.querySelector('#imgs').append(c); }
+  }
+  return { ok: ok + '/' + words.length, out };
+};
+try {
+  const t = performance.now(); await R.loadModel(); log('loaded ' + Math.round(performance.now() - t) + 'ms');
+  const r = await score(R.VIEWS, true); log(r.ok + '\n' + r.out.join('\n')); 
+  log('DONE');
+} catch (e) { log('ERR ' + e.stack + ' DONE'); }
+</script>
